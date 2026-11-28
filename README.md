@@ -28,6 +28,24 @@ MuJoCo, four suites of 10 tasks) is the benchmark it reports on.
     paraphrased instructions.
   - Measure how much each costs.
 
+**1a result: works on the CPU, too slow for full evaluations here.** LeRobot 0.7.0 with CPU PyTorch 2.15,
+`lerobot/smolvla_libero`, LIBERO-Object task 0. The checkpoint names its cameras `camera1`/`camera2`, so
+evaluation needs `--rename_map`. LIBERO's first import asks an interactive question; answering N once writes
+its config.
+
+- 1 episode at a time: 2/2 succeeded, 94 s per episode.
+- 5 at once (`--eval.batch_size=5 --eval.use_async_envs=true`): 4/5, 61.5 s per episode, 6.5 cores busy.
+- Where the time goes (cProfile): inference, 10.6 s per 50-action chunk, ~3.8 s of it per camera image at
+  512 x 512. Fixed costs: ~20 s of imports and ~8 s per environment build. An episode takes 3 chunks if it
+  succeeds early and up to 6 (LIBERO-Object, 280 steps) or 11 (LIBERO-Long, 520 steps) if it fails.
+- Estimated cost: one suite of 100 episodes ~1.7 h, the full 400 ~6-7 h, and a robustness probe the same again
+  per change. Over the gate.
+- Intel's OpenVINO exports of this policy (`OpenVINO/smolvla-libero-{w8a16,fp16}-ov`) do not load. They were
+  exported with OpenVINO 2026.1, which fails to compile them with 2026.4, and their `physicalai` package
+  requires >= 2026.4. Dropped.
+
+So the laptop is for development and small checks, and the full evaluations go to a GPU (RunPod).
+
 ### Stage 2: a small VLA built here, on the CPU
 
 - A frozen small VLM (SmolVLM class) computes image and instruction features once; they are cached.
