@@ -41,8 +41,8 @@ its config.
 - Estimated cost: one suite of 100 episodes ~1.7 h, the full 400 ~6-7 h, and a robustness probe the same again
   per change. Over the gate.
 - Intel's OpenVINO exports of this policy (`OpenVINO/smolvla-libero-{w8a16,fp16}-ov`) do not load. They were
-  exported with OpenVINO 2026.1, which fails to compile them with 2026.4, and their `physicalai` package
-  requires >= 2026.4. Dropped.
+  exported with OpenVINO 2026.1. They fail to compile with 2026.4 (what their `physicalai` package requires),
+  and also with 2026.1 itself. Dropped.
 
 So the laptop is for development and small checks, and the full evaluations go to a GPU (RunPod).
 
