@@ -1,0 +1,44 @@
+{
+ "summary": {
+  "run": "runs/v1_s5000",
+  "suite": "libero_object",
+  "success": 4,
+  "n": 9,
+  "pc": 44.4,
+  "ci95": [
+   18.9,
+   73.3
+  ],
+  "n_exec": 5,
+  "min": 2.9
+ },
+ "tasks": [
+  {
+   "task_id": 0,
+   "task": "pick up the alphabet soup and place it in the basket",
+   "success": 0,
+   "n": 3,
+   "steps": 280,
+   "inferences": 56,
+   "s": 50.8
+  },
+  {
+   "task_id": 1,
+   "task": "pick up the cream cheese and place it in the basket",
+   "success": 2,
+   "n": 3,
+   "steps": 280,
+   "inferences": 56,
+   "s": 61.4
+  },
+  {
+   "task_id": 2,
+   "task": "pick up the salad dressing and place it in the basket",
+   "success": 2,
+   "n": 3,
+   "steps": 280,
+   "inferences": 56,
+   "s": 61.1
+  }
+ ]
+}

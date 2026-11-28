@@ -1,0 +1,113 @@
+"""Evaluate the small VLA (train.py) in LIBERO through LeRobot's own env wrapper and observation processing
+(the same images, rotated 180 degrees, and 8-d state as the dataset and as lerobot-eval).
+
+Each episode: observations -> frozen ResNet-18 grids (as scripts/cache_feats.py) + MiniLM instruction ->
+an H-action chunk; the first n_exec actions are applied, then it replans.
+
+    env -u PYTHONPATH MUJOCO_GL=egl .venv/bin/python eval_small.py --run runs/v1 --suite libero_object --n 5
+"""
+import argparse
+import json
+import time
+
+import numpy as np
+import torch
+import torch.nn.functional as Fn
+
+from scripts.cache_feats import MEAN, RES, STD, encode_texts, image_encoder
+from vla_small import Norm, SmallVLA
+
+
+def wilson(k, n, z=1.96):
+    if n == 0:
+        return (0.0, 1.0)
+    p = k / n
+    c = (p + z * z / (2 * n)) / (1 + z * z / n)
+    h = z * np.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / (1 + z * z / n)
+    return (c - h, c + h)
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--run", default="runs/v1")
+    ap.add_argument("--suite", default="libero_object")
+    ap.add_argument("--tasks", type=int, nargs="*", help="task ids (default: all 10)")
+    ap.add_argument("--n", type=int, default=5, help="episodes per task (run in parallel)")
+    ap.add_argument("--n-exec", type=int, default=5)
+    ap.add_argument("--steps", type=int, default=10, help="flow integration steps")
+    ap.add_argument("--seed", type=int, default=1000)
+    ap.add_argument("--threads", type=int, default=8)
+    ap.add_argument("--out")
+    a = ap.parse_args()
+    torch.set_num_threads(a.threads)
+    from lerobot.envs.configs import LiberoEnvConfig
+    from lerobot.envs.factory import make_env
+    from lerobot.envs.utils import prepare_canonical_observation, preprocess_observation
+
+    ck = torch.load(f"{a.run}/model.pt", weights_only=False)
+    model = SmallVLA(**ck["cfg"])
+    model.load_state_dict(ck["model"])
+    model.eval()
+    norm = Norm.from_dict(ck["norm"])
+    enc = image_encoder()
+    H = ck["cfg"]["H"]
+    task_ids = a.tasks if a.tasks else list(range(10))
+    env_cfg = LiberoEnvConfig(task=a.suite, task_ids=task_ids)
+    pre, _ = env_cfg.get_env_processors()
+    envs = make_env(env_cfg, n_envs=a.n, use_async_envs=a.n > 1)[a.suite]
+    gen = torch.Generator().manual_seed(a.seed)
+    results, t_all = [], time.time()
+    for tid in task_ids:
+        env = envs[tid]
+        t0 = time.time()
+        prep = prepare_canonical_observation if env.metadata.get("canonical_observations", False) else preprocess_observation
+        obs, _ = env.reset(seed=[a.seed + tid * 100 + i for i in range(a.n)])
+        text = list(env.call("task_description"))[0]
+        txt = torch.from_numpy(encode_texts([text])).repeat(a.n, 1)
+        max_steps = env.call("_max_episode_steps")[0]
+        done = np.zeros(a.n, bool)
+        succ = np.zeros(a.n, bool)
+        queue, step, n_inf = [], 0, 0
+        while not done.all() and step < max_steps:
+            if not queue:
+                o = pre(prep(obs))
+                with torch.inference_mode():
+                    g = []
+                    for cam in ("observation.images.image", "observation.images.image2"):
+                        x = o[cam].float()
+                        x = x / 255.0 if x.max() > 1.5 else x
+                        x = Fn.interpolate(x, size=(RES, RES), mode="bilinear", antialias=True, align_corners=False)
+                        g.append(enc((x - MEAN) / STD).half().float())
+                    img = torch.stack(g, 1)
+                    s = torch.from_numpy(norm.state(o["observation.state"].numpy()).astype(np.float32))
+                    chunk = model.sample(img, s, txt, steps=a.steps, generator=gen).numpy()
+                chunk = norm.unaction(chunk)
+                queue = [chunk[:, i] for i in range(min(a.n_exec, H))]
+                n_inf += 1
+            act = np.clip(queue.pop(0), -1.0, 1.0).astype(np.float32)
+            obs, rew, term, trunc, info = env.step(act)
+            ok = None
+            if "final_info" in info and isinstance(info["final_info"], dict):
+                ok = np.asarray(info["final_info"].get("is_success", np.zeros(a.n, bool)))
+            elif "is_success" in info:
+                ok = np.asarray(info["is_success"])
+            if ok is not None:
+                succ |= ok.astype(bool) & ~done
+            done |= np.asarray(term) | np.asarray(trunc)
+            step += 1
+        k = int(succ.sum())
+        results.append(dict(task_id=tid, task=text, success=k, n=a.n, steps=step, inferences=n_inf,
+                            s=round(time.time() - t0, 1)))
+        print(results[-1], flush=True)
+        env.close()
+    K, N = sum(r["success"] for r in results), sum(r["n"] for r in results)
+    lo, hi = wilson(K, N)
+    summary = dict(run=a.run, suite=a.suite, success=K, n=N, pc=round(100 * K / N, 1),
+                   ci95=[round(100 * lo, 1), round(100 * hi, 1)], n_exec=a.n_exec, min=round((time.time() - t_all) / 60, 1))
+    print(summary, flush=True)
+    if a.out:
+        json.dump(dict(summary=summary, tasks=results), open(a.out, "w"), indent=1)
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,78 @@
+Fetching 457 files:   0%|          | 0/457 [00:00<?, ?it/s]Fetching 457 files:  44%|████▍     | 203/457 [00:00<00:00, 1999.71it/s]Fetching 457 files:  98%|█████████▊| 447/457 [00:00<00:00, 2240.38it/s]Fetching 457 files: 100%|██████████| 457/457 [00:00<00:00, 2245.17it/s]
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 4686.07it/s]
+observation.images.image file 0/0: 10109 frames, 126 img/s, 1.3 min
+observation.images.image file 0/1: 10222 frames, 131 img/s, 2.6 min
+observation.images.image file 0/2: 10069 frames, 139 img/s, 3.6 min
+observation.images.image file 0/3: 10175 frames, 145 img/s, 4.7 min
+observation.images.image file 0/4: 10117 frames, 149 img/s, 5.7 min
+observation.images.image file 0/5: 10050 frames, 152 img/s, 6.6 min
+observation.images.image file 0/6: 10025 frames, 152 img/s, 7.7 min
+observation.images.image file 0/7: 10230 frames, 153 img/s, 8.8 min
+observation.images.image file 0/8: 10179 frames, 153 img/s, 9.9 min
+observation.images.image file 0/9: 10041 frames, 153 img/s, 11.0 min
+observation.images.image file 0/10: 6593 frames, 154 img/s, 11.7 min
+observation.images.image file 0/11: 5801 frames, 154 img/s, 12.3 min
+observation.images.image file 0/12: 6133 frames, 154 img/s, 13.0 min
+observation.images.image file 0/13: 6184 frames, 154 img/s, 13.6 min
+observation.images.image file 0/14: 5941 frames, 154 img/s, 14.3 min
+observation.images.image file 0/15: 5944 frames, 154 img/s, 14.9 min
+observation.images.image file 0/16: 6046 frames, 154 img/s, 15.5 min
+observation.images.image file 0/17: 6163 frames, 154 img/s, 16.2 min
+observation.images.image file 0/18: 6571 frames, 154 img/s, 16.9 min
+observation.images.image file 0/19: 7424 frames, 155 img/s, 17.7 min
+observation.images.image file 0/20: 7294 frames, 154 img/s, 18.5 min
+observation.images.image file 0/21: 7396 frames, 154 img/s, 19.3 min
+observation.images.image file 0/22: 7417 frames, 154 img/s, 20.1 min
+observation.images.image file 0/23: 7310 frames, 154 img/s, 20.9 min
+observation.images.image file 0/24: 7534 frames, 154 img/s, 21.7 min
+observation.images.image file 0/25: 7307 frames, 154 img/s, 22.5 min
+observation.images.image file 0/26: 7480 frames, 154 img/s, 23.3 min
+observation.images.image file 0/27: 6740 frames, 154 img/s, 24.0 min
+observation.images.image file 0/28: 6142 frames, 154 img/s, 24.7 min
+observation.images.image file 0/29: 6393 frames, 154 img/s, 25.4 min
+observation.images.image file 0/30: 6091 frames, 154 img/s, 26.1 min
+observation.images.image file 0/31: 6185 frames, 154 img/s, 26.7 min
+observation.images.image file 0/32: 6034 frames, 154 img/s, 27.4 min
+observation.images.image file 0/33: 6036 frames, 154 img/s, 28.0 min
+observation.images.image file 0/34: 6082 frames, 154 img/s, 28.7 min
+observation.images.image file 0/35: 6208 frames, 154 img/s, 29.4 min
+observation.images.image file 0/36: 1799 frames, 154 img/s, 29.6 min
+observation.images.image2 file 0/0: 10109 frames, 154 img/s, 30.7 min
+observation.images.image2 file 0/1: 10222 frames, 154 img/s, 31.8 min
+observation.images.image2 file 0/2: 10069 frames, 154 img/s, 33.0 min
+observation.images.image2 file 0/3: 10175 frames, 153 img/s, 34.1 min
+observation.images.image2 file 0/4: 10117 frames, 153 img/s, 35.3 min
+observation.images.image2 file 0/5: 10050 frames, 153 img/s, 36.5 min
+observation.images.image2 file 0/6: 10025 frames, 152 img/s, 37.7 min
+observation.images.image2 file 0/7: 10230 frames, 152 img/s, 38.9 min
+observation.images.image2 file 0/8: 10179 frames, 152 img/s, 40.1 min
+observation.images.image2 file 0/9: 10041 frames, 151 img/s, 41.2 min
+observation.images.image2 file 0/10: 6593 frames, 151 img/s, 42.0 min
+observation.images.image2 file 0/11: 5801 frames, 151 img/s, 42.7 min
+observation.images.image2 file 0/12: 6133 frames, 151 img/s, 43.4 min
+observation.images.image2 file 0/13: 6184 frames, 151 img/s, 44.1 min
+observation.images.image2 file 0/14: 5941 frames, 151 img/s, 44.8 min
+observation.images.image2 file 0/15: 5944 frames, 151 img/s, 45.4 min
+observation.images.image2 file 0/16: 6046 frames, 151 img/s, 46.1 min
+observation.images.image2 file 0/17: 6163 frames, 151 img/s, 46.8 min
+observation.images.image2 file 0/18: 6571 frames, 150 img/s, 47.6 min
+observation.images.image2 file 0/19: 7424 frames, 151 img/s, 48.4 min
+observation.images.image2 file 0/20: 7294 frames, 151 img/s, 49.2 min
+observation.images.image2 file 0/21: 7396 frames, 150 img/s, 50.1 min
+observation.images.image2 file 0/22: 7417 frames, 150 img/s, 50.9 min
+observation.images.image2 file 0/23: 7310 frames, 150 img/s, 51.8 min
+observation.images.image2 file 0/24: 7534 frames, 150 img/s, 52.6 min
+observation.images.image2 file 0/25: 7307 frames, 150 img/s, 53.5 min
+observation.images.image2 file 0/26: 7480 frames, 150 img/s, 54.4 min
+observation.images.image2 file 0/27: 6740 frames, 150 img/s, 55.2 min
+observation.images.image2 file 0/28: 6142 frames, 150 img/s, 55.9 min
+observation.images.image2 file 0/29: 6393 frames, 150 img/s, 56.7 min
+observation.images.image2 file 0/30: 6091 frames, 150 img/s, 57.4 min
+observation.images.image2 file 0/31: 6185 frames, 149 img/s, 58.1 min
+observation.images.image2 file 0/32: 6034 frames, 149 img/s, 58.9 min
+observation.images.image2 file 0/33: 6036 frames, 149 img/s, 59.6 min
+observation.images.image2 file 0/34: 6082 frames, 149 img/s, 60.3 min
+observation.images.image2 file 0/35: 6208 frames, 149 img/s, 61.1 min
+observation.images.image2 file 0/36: 1799 frames, 149 img/s, 61.3 min
+done 273465 frames
