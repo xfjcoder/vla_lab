@@ -1,0 +1,107 @@
+{
+ "summary": {
+  "run": "runs/v1_s15000",
+  "suite": "libero_object",
+  "success": 16,
+  "n": 50,
+  "pc": 32.0,
+  "ci95": [
+   20.8,
+   45.8
+  ],
+  "n_exec": 5,
+  "min": 12.2
+ },
+ "tasks": [
+  {
+   "task_id": 0,
+   "task": "pick up the alphabet soup and place it in the basket",
+   "success": 1,
+   "n": 5,
+   "steps": 280,
+   "inferences": 56,
+   "s": 67.0
+  },
+  {
+   "task_id": 1,
+   "task": "pick up the cream cheese and place it in the basket",
+   "success": 3,
+   "n": 5,
+   "steps": 280,
+   "inferences": 56,
+   "s": 71.1
+  },
+  {
+   "task_id": 2,
+   "task": "pick up the salad dressing and place it in the basket",
+   "success": 2,
+   "n": 5,
+   "steps": 280,
+   "inferences": 56,
+   "s": 70.6
+  },
+  {
+   "task_id": 3,
+   "task": "pick up the bbq sauce and place it in the basket",
+   "success": 1,
+   "n": 5,
+   "steps": 280,
+   "inferences": 56,
+   "s": 73.9
+  },
+  {
+   "task_id": 4,
+   "task": "pick up the ketchup and place it in the basket",
+   "success": 1,
+   "n": 5,
+   "steps": 280,
+   "inferences": 56,
+   "s": 70.4
+  },
+  {
+   "task_id": 5,
+   "task": "pick up the tomato sauce and place it in the basket",
+   "success": 3,
+   "n": 5,
+   "steps": 280,
+   "inferences": 56,
+   "s": 70.8
+  },
+  {
+   "task_id": 6,
+   "task": "pick up the butter and place it in the basket",
+   "success": 2,
+   "n": 5,
+   "steps": 280,
+   "inferences": 56,
+   "s": 72.5
+  },
+  {
+   "task_id": 7,
+   "task": "pick up the milk and place it in the basket",
+   "success": 0,
+   "n": 5,
+   "steps": 280,
+   "inferences": 56,
+   "s": 73.2
+  },
+  {
+   "task_id": 8,
+   "task": "pick up the chocolate pudding and place it in the basket",
+   "success": 3,
+   "n": 5,
+   "steps": 280,
+   "inferences": 56,
+   "s": 73.1
+  },
+  {
+   "task_id": 9,
+   "task": "pick up the orange juice and place it in the basket",
+   "success": 0,
+   "n": 5,
+   "steps": 280,
+   "inferences": 56,
+   "s": 76.6
+  }
+ ]
+}

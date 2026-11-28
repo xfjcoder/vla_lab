@@ -12,9 +12,8 @@ import time
 
 import numpy as np
 import torch
-import torch.nn.functional as Fn
 
-from scripts.cache_feats import MEAN, RES, STD, encode_texts, image_encoder
+from scripts.cache_feats import encode_texts, image_encoder, prep as prep_img
 from vla_small import Norm, SmallVLA
 
 
@@ -25,6 +24,20 @@ def wilson(k, n, z=1.96):
     c = (p + z * z / (2 * n)) / (1 + z * z / n)
     h = z * np.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / (1 + z * z / n)
     return (c - h, c + h)
+
+
+def save_video(path, frames, fps=20):
+    import os
+
+    import av
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    c = av.open(path, "w")
+    st = c.add_stream("libx264", rate=fps)
+    st.height, st.width, st.pix_fmt = frames[0].shape[0], frames[0].shape[1], "yuv420p"
+    for f in frames:
+        c.mux(st.encode(av.VideoFrame.from_ndarray(np.ascontiguousarray(f), format="rgb24")))
+    c.mux(st.encode())
+    c.close()
 
 
 def main():
@@ -38,6 +51,7 @@ def main():
     ap.add_argument("--seed", type=int, default=1000)
     ap.add_argument("--threads", type=int, default=8)
     ap.add_argument("--out")
+    ap.add_argument("--video", help="directory: save env 0 of each task (agentview | wrist) as mp4")
     a = ap.parse_args()
     torch.set_num_threads(a.threads)
     from lerobot.envs.configs import LiberoEnvConfig
@@ -51,6 +65,7 @@ def main():
     norm = Norm.from_dict(ck["norm"])
     enc = image_encoder()
     H = ck["cfg"]["H"]
+    feat = ck.get("feat", dict(res=128, crop_frac=1.0))               # crop-trained models see a centre crop
     task_ids = a.tasks if a.tasks else list(range(10))
     env_cfg = LiberoEnvConfig(task=a.suite, task_ids=task_ids)
     pre, _ = env_cfg.get_env_processors()
@@ -68,6 +83,7 @@ def main():
         done = np.zeros(a.n, bool)
         succ = np.zeros(a.n, bool)
         queue, step, n_inf = [], 0, 0
+        frames = []
         while not done.all() and step < max_steps:
             if not queue:
                 o = pre(prep(obs))
@@ -76,14 +92,15 @@ def main():
                     for cam in ("observation.images.image", "observation.images.image2"):
                         x = o[cam].float()
                         x = x / 255.0 if x.max() > 1.5 else x
-                        x = Fn.interpolate(x, size=(RES, RES), mode="bilinear", antialias=True, align_corners=False)
-                        g.append(enc((x - MEAN) / STD).half().float())
+                        g.append(enc(prep_img(x, feat["res"], feat["crop_frac"])).half().float())
                     img = torch.stack(g, 1)
                     s = torch.from_numpy(norm.state(o["observation.state"].numpy()).astype(np.float32))
                     chunk = model.sample(img, s, txt, steps=a.steps, generator=gen).numpy()
                 chunk = norm.unaction(chunk)
                 queue = [chunk[:, i] for i in range(min(a.n_exec, H))]
                 n_inf += 1
+            if a.video and not done[0]:
+                frames.append(np.concatenate([np.asarray(obs[f"observation.images.{c}"][0]) for c in ("image", "image2")], 1))
             act = np.clip(queue.pop(0), -1.0, 1.0).astype(np.float32)
             obs, rew, term, trunc, info = env.step(act)
             ok = None
@@ -96,6 +113,8 @@ def main():
             done |= np.asarray(term) | np.asarray(trunc)
             step += 1
         k = int(succ.sum())
+        if a.video:
+            save_video(f"{a.video}/{a.suite}_{tid}_{'ok' if succ[0] else 'fail'}.mp4", frames)
         results.append(dict(task_id=tid, task=text, success=k, n=a.n, steps=step, inferences=n_inf,
                             s=round(time.time() - t0, 1)))
         print(results[-1], flush=True)

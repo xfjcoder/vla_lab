@@ -95,13 +95,28 @@ Octo 75.1%, MDT 76.1%, from the OpenVLA paper). SmolVLA is 60-87% depending on t
 **2a result: passed.** `scripts/cache_feats.py` cached all 546k images in 61 min (149 images/s), 9 GB fp16.
 Videos are decoded with PyAV (LeRobot's torchcodec here is a CUDA build that does not load).
 
-**2b so far.** `vla_small.py` (6.2M parameters: a 2-layer encoder over 34 observation tokens, a 4-layer decoder
-over 10 action tokens), `train.py`, `eval_small.py` (LeRobot's own LIBERO wrapper and observation processing).
-- ~1 s per step at batch 128 while sharing the CPU with the 1b evaluation, so 20k steps take ~5 h. That is over
-  the 2 h gate, which assumed an idle CPU.
-- Validation loss 0.57 / 0.41 / 0.38 at steps 1k / 2k / 5k, then flat to 9.5k while training loss keeps falling.
-- The step-5000 checkpoint already works in the simulator: LIBERO-Object tasks 0-2, 3 episodes each, 4/9
-  (0, 2, 2), ~1 min per task.
+**2b result: passed at 224 px (54%), failed at 128 px (32%).** Code: `vla_small.py` (6.2M parameters: a 2-layer
+encoder over the observation tokens, a 4-layer decoder over 10 action tokens), `train.py`, `eval_small.py`
+(LeRobot's own LIBERO wrapper and observation processing; `--video` saves clips).
+
+All results are LIBERO-Object, 10 tasks x 5 episodes:
+
+| run | features | steps | val loss | success | 95% CI |
+|---|---|---|---|---|---|
+| v1, step 9.5k | 128 px, 4 x 4 grid | 9.5k of 20k | 0.380 | 15/50 = 30% | 19-44 |
+| v1, step 15k | 128 px, 4 x 4 grid | 15k of 20k | 0.393 | 16/50 = 32% | 21-46 |
+| v2_224 | 224 px, 7 x 7 grid | 7k | 0.356 | 27/50 = 54% | 40-67 |
+
+- **128 px.** Validation loss was flat from step 5k while training loss kept falling. In failures the arm
+  goes down into the clutter, often never grasps the named object, and carries an empty gripper to the basket
+  (`media/v1_s9500_sheet.png`). It learned the motion and the goal, not where the object is. One grid cell
+  covers about a quarter of the table, and the objects are a few pixels across at 128 px.
+- **224 px (7 x 7 grid), otherwise identical.** Per task, out of 5: 4 4 3 2 4 2 2 4 2 0; orange juice still
+  never succeeds. The difference from 32% is significant (two-proportion z = 2.2, p = 0.03).
+  - Cost: cache 141 min (27 GB), training 2.1 s per step, 4.4 h for 7k steps on an idle CPU. Both are over
+    the 2 h gates; on the CPU this is the price of the resolution.
+- Next (option 2): random-crop augmentation, i.e. cached copies of crops at 90% of the side, evaluated on a
+  centre crop. Disk allows 2 copies at 224 px.
 
 ### Stage 3: GPU work on RunPod
 
