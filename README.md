@@ -115,8 +115,25 @@ All results are LIBERO-Object, 10 tasks x 5 episodes:
   never succeeds. The difference from 32% is significant (two-proportion z = 2.2, p = 0.03).
   - Cost: cache 141 min (27 GB), training 2.1 s per step, 4.4 h for 7k steps on an idle CPU. Both are over
     the 2 h gates; on the CPU this is the price of the resolution.
-- Next (option 2): random-crop augmentation, i.e. cached copies of crops at 90% of the side, evaluated on a
-  centre crop. Disk allows 2 copies at 224 px.
+- **Random crops (option 2), run v3_224aug.**
+  - Two cached copies of every image, each a random crop of 90% of the side (a new position per frame and
+    copy), at 224 px: 55 GB, 6.1 h to cache. Disk allowed only 2 copies, a weak stand-in for fresh crops at
+    every step.
+  - Training picks one copy per sample, then runs the same 7k steps (2.35 s per step from disk, 4.6 h).
+  - Evaluation uses a centre crop. Validation loss 0.352.
+  - Both 224 px models were evaluated with a second seed (2000) to double the episodes:
+
+| run | seed 1000 | seed 2000 | total | 95% CI |
+|---|---|---|---|---|
+| v2_224 (no crops) | 27/50 | 26/50 | 53/100 = 53% | 43-63 |
+| v3_224aug (crops) | 33/50 | 33/50 | 66/100 = 66% | 56-75 |
+
+  - Crops probably help, but not conclusively (z = 1.9, p = 0.06).
+  - The change is uneven across tasks. Orange juice went from 1/10 to 10/10; cream cheese went from 8/10 to
+    3/10.
+  - On LIBERO-Object, 66% is still well below the OpenVLA paper's baselines: Diffusion Policy 92.5% and
+    fine-tuned Octo 85.7%. (Their four-suite averages, 72-75%, are lower because Object is the easiest suite.)
+    It is close to SmolVLA's reduced re-run here, 22/30 = 73% on Object.
 
 ### Stage 3: GPU work on RunPod
 

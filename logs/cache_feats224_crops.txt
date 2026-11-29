@@ -1,0 +1,78 @@
+Fetching 457 files:   0%|          | 0/457 [00:00<?, ?it/s]Fetching 457 files:  78%|███████▊  | 357/457 [00:00<00:00, 3562.69it/s]Fetching 457 files: 100%|██████████| 457/457 [00:00<00:00, 3526.19it/s]
+Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 11222.58it/s]
+needs 54.9 GB, 128 GB free
+observation.images.image file 0/0: 10109 frames, 58 img/s, 5.8 min, 127 GB free
+observation.images.image file 0/1: 10222 frames, 58 img/s, 11.8 min, 126 GB free
+observation.images.image file 0/2: 10069 frames, 58 img/s, 17.5 min, 125 GB free
+observation.images.image file 0/3: 10175 frames, 56 img/s, 24.4 min, 123 GB free
+observation.images.image file 0/4: 10117 frames, 54 img/s, 31.1 min, 122 GB free
+observation.images.image file 0/5: 10050 frames, 53 img/s, 37.8 min, 121 GB free
+observation.images.image file 0/6: 10025 frames, 53 img/s, 44.6 min, 120 GB free
+observation.images.image file 0/7: 10230 frames, 52 img/s, 51.5 min, 119 GB free
+observation.images.image file 0/8: 10179 frames, 52 img/s, 58.1 min, 117 GB free
+observation.images.image file 0/9: 10041 frames, 52 img/s, 64.6 min, 116 GB free
+observation.images.image file 0/10: 6593 frames, 52 img/s, 68.8 min, 115 GB free
+observation.images.image file 0/11: 5801 frames, 52 img/s, 72.6 min, 115 GB free
+observation.images.image file 0/12: 6133 frames, 52 img/s, 76.7 min, 114 GB free
+observation.images.image file 0/13: 6184 frames, 52 img/s, 80.8 min, 113 GB free
+observation.images.image file 0/14: 5941 frames, 52 img/s, 84.7 min, 113 GB free
+observation.images.image file 0/15: 5944 frames, 52 img/s, 88.5 min, 112 GB free
+observation.images.image file 0/16: 6046 frames, 52 img/s, 92.5 min, 111 GB free
+observation.images.image file 0/17: 6163 frames, 52 img/s, 96.5 min, 110 GB free
+observation.images.image file 0/18: 6571 frames, 52 img/s, 100.8 min, 110 GB free
+observation.images.image file 0/19: 7424 frames, 52 img/s, 105.7 min, 109 GB free
+observation.images.image file 0/20: 7294 frames, 52 img/s, 110.6 min, 108 GB free
+observation.images.image file 0/21: 7396 frames, 52 img/s, 115.6 min, 107 GB free
+observation.images.image file 0/22: 7417 frames, 51 img/s, 120.6 min, 106 GB free
+observation.images.image file 0/23: 7310 frames, 51 img/s, 125.6 min, 105 GB free
+observation.images.image file 0/24: 7534 frames, 51 img/s, 130.7 min, 104 GB free
+observation.images.image file 0/25: 7307 frames, 51 img/s, 135.6 min, 103 GB free
+observation.images.image file 0/26: 7480 frames, 51 img/s, 140.6 min, 103 GB free
+observation.images.image file 0/27: 6740 frames, 51 img/s, 144.9 min, 102 GB free
+observation.images.image file 0/28: 6142 frames, 51 img/s, 148.9 min, 101 GB free
+observation.images.image file 0/29: 6393 frames, 51 img/s, 153.1 min, 100 GB free
+observation.images.image file 0/30: 6091 frames, 51 img/s, 157.0 min, 100 GB free
+observation.images.image file 0/31: 6185 frames, 51 img/s, 161.0 min, 99 GB free
+observation.images.image file 0/32: 6034 frames, 51 img/s, 164.9 min, 98 GB free
+observation.images.image file 0/33: 6036 frames, 51 img/s, 168.9 min, 97 GB free
+observation.images.image file 0/34: 6082 frames, 51 img/s, 172.8 min, 97 GB free
+observation.images.image file 0/35: 6208 frames, 51 img/s, 176.8 min, 96 GB free
+observation.images.image file 0/36: 1799 frames, 51 img/s, 178.0 min, 96 GB free
+observation.images.image2 file 0/0: 10109 frames, 51 img/s, 184.8 min, 95 GB free
+observation.images.image2 file 0/1: 10222 frames, 51 img/s, 191.6 min, 94 GB free
+observation.images.image2 file 0/2: 10069 frames, 51 img/s, 198.5 min, 93 GB free
+observation.images.image2 file 0/3: 10175 frames, 51 img/s, 205.3 min, 92 GB free
+observation.images.image2 file 0/4: 10117 frames, 51 img/s, 212.2 min, 92 GB free
+observation.images.image2 file 0/5: 10050 frames, 51 img/s, 219.0 min, 91 GB free
+observation.images.image2 file 0/6: 10025 frames, 51 img/s, 225.8 min, 90 GB free
+observation.images.image2 file 0/7: 10230 frames, 51 img/s, 232.7 min, 89 GB free
+observation.images.image2 file 0/8: 10179 frames, 51 img/s, 239.5 min, 88 GB free
+observation.images.image2 file 0/9: 10041 frames, 51 img/s, 246.3 min, 87 GB free
+observation.images.image2 file 0/10: 6593 frames, 51 img/s, 250.8 min, 87 GB free
+observation.images.image2 file 0/11: 5801 frames, 51 img/s, 254.7 min, 86 GB free
+observation.images.image2 file 0/12: 6133 frames, 51 img/s, 258.9 min, 86 GB free
+observation.images.image2 file 0/13: 6184 frames, 51 img/s, 263.2 min, 85 GB free
+observation.images.image2 file 0/14: 5941 frames, 51 img/s, 267.2 min, 85 GB free
+observation.images.image2 file 0/15: 5944 frames, 51 img/s, 271.4 min, 84 GB free
+observation.images.image2 file 0/16: 6046 frames, 50 img/s, 275.6 min, 84 GB free
+observation.images.image2 file 0/17: 6163 frames, 50 img/s, 279.8 min, 83 GB free
+observation.images.image2 file 0/18: 6571 frames, 50 img/s, 284.2 min, 83 GB free
+observation.images.image2 file 0/19: 7424 frames, 50 img/s, 289.2 min, 82 GB free
+observation.images.image2 file 0/20: 7294 frames, 50 img/s, 294.1 min, 82 GB free
+observation.images.image2 file 0/21: 7396 frames, 50 img/s, 299.0 min, 81 GB free
+observation.images.image2 file 0/22: 7417 frames, 50 img/s, 304.0 min, 80 GB free
+observation.images.image2 file 0/23: 7310 frames, 50 img/s, 309.0 min, 80 GB free
+observation.images.image2 file 0/24: 7534 frames, 50 img/s, 314.0 min, 79 GB free
+observation.images.image2 file 0/25: 7307 frames, 50 img/s, 319.0 min, 79 GB free
+observation.images.image2 file 0/26: 7480 frames, 50 img/s, 324.0 min, 78 GB free
+observation.images.image2 file 0/27: 6740 frames, 50 img/s, 328.5 min, 77 GB free
+observation.images.image2 file 0/28: 6142 frames, 50 img/s, 332.6 min, 77 GB free
+observation.images.image2 file 0/29: 6393 frames, 50 img/s, 337.0 min, 76 GB free
+observation.images.image2 file 0/30: 6091 frames, 50 img/s, 341.2 min, 76 GB free
+observation.images.image2 file 0/31: 6185 frames, 50 img/s, 345.4 min, 75 GB free
+observation.images.image2 file 0/32: 6034 frames, 50 img/s, 349.6 min, 75 GB free
+observation.images.image2 file 0/33: 6036 frames, 50 img/s, 353.8 min, 74 GB free
+observation.images.image2 file 0/34: 6082 frames, 50 img/s, 358.1 min, 74 GB free
+observation.images.image2 file 0/35: 6208 frames, 50 img/s, 362.3 min, 73 GB free
+observation.images.image2 file 0/36: 1799 frames, 50 img/s, 363.6 min, 73 GB free
+done 273465 frames

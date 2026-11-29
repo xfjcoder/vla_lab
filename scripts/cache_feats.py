@@ -93,6 +93,7 @@ def main():
     ap.add_argument("--res", type=int, default=RES)
     ap.add_argument("--crops", type=int, default=0, help="extra random-crop copies (augmentation)")
     ap.add_argument("--crop-frac", type=float, default=0.9)
+    ap.add_argument("--crops-only", action="store_true", help="keep an existing img_feats.npy, add the crops")
     ap.add_argument("--min-free-gb", type=float, default=50.0)
     a = ap.parse_args()
     torch.set_num_threads(a.threads)
@@ -114,12 +115,15 @@ def main():
     json.dump(texts, open(f"{a.out}/tasks.json", "w"), indent=1)
 
     g = a.res // 32
-    need = N * 2 * 512 * g * g * 2 * (1 + a.crops) / 1e9
+    need = N * 2 * 512 * g * g * 2 * (a.crops + (not a.crops_only)) / 1e9
     free = shutil.disk_usage(a.out).free / 1e9
     print(f"needs {need:.1f} GB, {free:.0f} GB free", flush=True)
     assert free - need > a.min_free_gb, "not enough disk"
+    if a.crops_only:
+        old = json.load(open(f"{a.out}/meta.json"))
+        assert old["res"] == a.res and os.path.exists(f"{a.out}/img_feats.npy"), old
     json.dump(dict(res=a.res, grid=g, crops=a.crops, crop_frac=a.crop_frac), open(f"{a.out}/meta.json", "w"))
-    sets = [("img_feats", 1.0, None)] + [(f"img_feats_c{k}", a.crop_frac, np.random.default_rng(k))
+    sets = [("img_feats", 1.0, None)] * (not a.crops_only) + [(f"img_feats_c{k}", a.crop_frac, np.random.default_rng(k))
                                          for k in range(a.crops)]
     feats = {name: np.lib.format.open_memmap(f"{a.out}/{name}.npy", mode="w+", dtype=np.float16,
                                              shape=(N, 2, 512, g, g)) for name, _, _ in sets}
