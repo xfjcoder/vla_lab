@@ -1,4 +1,5 @@
-"""Studio: a local web page to pick a LIBERO scene and an instruction (any of the 40 training instructions, a
+"""Studio: a local web page to pick a LIBERO scene, a model (a small VLA from runs/ or SmolVLA) and an
+instruction (any of the 40 training instructions, a
 paraphrase, or your own text) and watch the small VLA carry it out, streamed live from the simulator.
 
     env -u PYTHONPATH MUJOCO_GL=egl .venv/bin/python studio.py          # then open http://127.0.0.1:7860
@@ -29,29 +30,93 @@ CAMS = ("observation.images.image", "observation.images.image2")
 HERE = os.path.dirname(os.path.abspath(__file__))
 
 
+SMOLVLA = "lerobot/smolvla_libero"
+SMOL_RENAME = {"observation.images.image": "observation.images.camera1",
+               "observation.images.image2": "observation.images.camera2"}
+
+
+def prepare(env, obs):
+    from lerobot.envs.utils import prepare_canonical_observation, preprocess_observation
+    f = prepare_canonical_observation if env.metadata.get("canonical_observations", False) else preprocess_observation
+    return f(obs)
+
+
+def add_noise(o, probe, level, gen):
+    if probe == "noise":
+        for cam in CAMS:
+            x = o[cam].float()
+            o[cam] = probes.noisy(x / 255.0 if x.max() > 1.5 else x, level, gen)
+    return o
+
+
 class Policy:
-    def __init__(self, run, enc):
+    """The small VLA (train.py): one action chunk per decision, the first n_exec actions executed."""
+
+    def __init__(self, run, enc, env_cfg, n_exec=5):
         ck = torch.load(f"{run}/model.pt", weights_only=False)
         self.model = SmallVLA(**ck["cfg"])
         self.model.load_state_dict(ck["model"])
         self.model.eval()
         self.norm = Norm.from_dict(ck["norm"])
-        self.H = ck["cfg"]["H"]
+        self.H, self.n_exec = ck["cfg"]["H"], n_exec
         self.feat = ck.get("feat", dict(res=128, crop_frac=1.0))
         self.enc = enc
+        self.pre, _ = env_cfg.get_env_processors()
 
-    def chunk(self, o, txt, gen, probe, level, steps=10):
+    def start(self, instruction, gen, probe, level):
+        self.txt = torch.from_numpy(encode_texts([instruction]))
+        self.gen, self.probe, self.level, self.queue = gen, probe, level, []
+
+    def act(self, env, obs):
+        if not self.queue:
+            o = add_noise(self.pre(prepare(env, obs)), self.probe, self.level, self.gen)
+            with torch.inference_mode():
+                g = []
+                for cam in CAMS:
+                    x = o[cam].float()
+                    x = x / 255.0 if x.max() > 1.5 else x
+                    g.append(self.enc(prep_img(x, self.feat["res"], self.feat["crop_frac"])).half().float())
+                s = torch.from_numpy(self.norm.state(o["observation.state"].numpy()).astype(np.float32))
+                c = self.norm.unaction(self.model.sample(torch.stack(g, 1), s, self.txt, generator=self.gen).numpy())[0]
+            self.queue = [c[i] for i in range(min(self.n_exec, self.H))]
+        return np.clip(self.queue.pop(0), -1.0, 1.0).astype(np.float32)[None]
+
+
+class SmolVLAPolicy:
+    """Pretrained SmolVLA (lerobot/smolvla_libero), run exactly as lerobot-eval does: env and policy
+    processors, the policy's own action queue, the instruction passed as the observation's "task"."""
+
+    def __init__(self, env_cfg):
+        from lerobot.configs.policies import PreTrainedConfig
+        from lerobot.envs import make_env_pre_post_processors
+        from lerobot.policies import make_policy, make_pre_post_processors
+        cfg = PreTrainedConfig.from_pretrained(SMOLVLA)
+        cfg.pretrained_path, cfg.device = SMOLVLA, "cpu"
+        self.policy = make_policy(cfg=cfg, env_cfg=env_cfg, rename_map=SMOL_RENAME)
+        self.policy.eval()
+        self.env_pre, self.env_post = make_env_pre_post_processors(env_cfg=env_cfg, policy_cfg=cfg)
+        self.pre, self.post = make_pre_post_processors(
+            policy_cfg=cfg, pretrained_path=SMOLVLA,
+            preprocessor_overrides={"device_processor": {"device": "cpu"},
+                                    "rename_observations_processor": {"rename_map": SMOL_RENAME}})
+
+    def start(self, instruction, gen, probe, level):
+        from lerobot.processor import bind_relative_anchor
+        self.instruction, self.gen, self.probe, self.level = instruction, gen, probe, level
+        self.policy.reset()
+        self.pre.reset()
+        self.post.reset()
+        bind_relative_anchor(self.policy, self.pre)
+
+    def act(self, env, obs):
+        from lerobot.processor import policy_output_to_transition, transition_to_policy_action
+        o = add_noise(prepare(env, obs), self.probe, self.level, self.gen)
+        o["task"] = [self.instruction]
+        o = self.pre(self.env_pre(o))
         with torch.inference_mode():
-            g = []
-            for cam in CAMS:
-                x = o[cam].float()
-                x = x / 255.0 if x.max() > 1.5 else x
-                if probe == "noise":
-                    x = probes.noisy(x, level, gen)
-                g.append(self.enc(prep_img(x, self.feat["res"], self.feat["crop_frac"])).half().float())
-            s = torch.from_numpy(self.norm.state(o["observation.state"].numpy()).astype(np.float32))
-            c = self.model.sample(torch.stack(g, 1), s, txt, steps=steps, generator=gen).numpy()
-        return self.norm.unaction(c)[0]
+            a = transition_to_policy_action(policy_output_to_transition(self.policy.select_action(o)))
+        a = self.env_post({"action": self.post(a)})["action"]
+        return a.to("cpu").numpy().astype(np.float32)
 
 
 class Studio:
@@ -61,6 +126,7 @@ class Studio:
         b = benchmark.get_benchmark_dict()
         self.tasks = {s: [b[s]().get_task(i).language for i in range(10)] for s in SUITES}
         self.runs = sorted(os.path.dirname(p)[len(HERE) + 1:] for p in glob.glob(f"{HERE}/runs/*/model.pt"))
+        self.runs.append(SMOLVLA)
         self.enc = image_encoder()
         self.policies, self.env, self.env_key = {}, None, None
         self.cond = threading.Condition()
@@ -103,14 +169,19 @@ class Studio:
             from lerobot.envs.factory import make_env
             if self.env is not None:
                 self.env.close()
-            cfg = LiberoEnvConfig(task=suite, task_ids=[tid])
-            self.pre, _ = cfg.get_env_processors()
-            self.env = make_env(cfg, n_envs=1, use_async_envs=False)[suite][tid]
+            self.env_cfg = LiberoEnvConfig(task=suite, task_ids=[tid])
+            self.env = make_env(self.env_cfg, n_envs=1, use_async_envs=False)[suite][tid]
             self.env_key = (suite, tid)
         return self.env
 
+    def policy(self, run):
+        if run not in self.policies:
+            self.publish(jpeg=self.card([f"Loading {run} ..."]))
+            self.policies[run] = (SmolVLAPolicy(self.env_cfg) if run == SMOLVLA
+                                  else Policy(f"{HERE}/{run}", self.enc, self.env_cfg))
+        return self.policies[run]
+
     def episode(self, req, act):
-        from lerobot.envs.utils import prepare_canonical_observation, preprocess_observation
         suite, tid, layout = req["suite"], int(req["task"]), int(req["layout"])
         probe, level, seed = req.get("probe", "none"), float(req.get("level", 0)), int(req.get("seed", 0))
         instr = req["instruction"]
@@ -127,18 +198,12 @@ class Studio:
         self.publish(self.frame(obs), state="preview" if not act else "running", max_steps=max_steps)
         if not act:
             return
-        if req["run"] not in self.policies:
-            self.policies[req["run"]] = Policy(f"{HERE}/{req['run']}", self.enc)
-        pol = self.policies[req["run"]]
-        txt = torch.from_numpy(encode_texts([instr]))
-        prep = prepare_canonical_observation if env.metadata.get("canonical_observations", False) else preprocess_observation
-        frames, queue, ok, step, t_next = [self.frame(obs)], [], False, 0, time.time()
+        pol = self.policy(req["run"])
+        pol.start(instr, gen, probe, level)
+        self.publish(self.frame(obs))
+        frames, ok, step, t_next = [self.frame(obs)], False, 0, time.time()
         while step < max_steps and not self.stop:
-            if not queue:
-                c = pol.chunk(self.pre(prep(obs)), txt, gen, probe, level)
-                queue = [c[i] for i in range(min(5, pol.H))]
-            a = np.clip(queue.pop(0), -1.0, 1.0).astype(np.float32)[None]
-            obs, rew, term, trunc, info = env.step(a)
+            obs, rew, term, trunc, info = env.step(pol.act(env, obs))
             step += 1
             if "final_info" in info and isinstance(info["final_info"], dict):
                 ok |= bool(np.asarray(info["final_info"].get("is_success", [False]))[0])

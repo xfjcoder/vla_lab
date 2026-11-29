@@ -49,6 +49,9 @@ xdg-open http://127.0.0.1:7860          # in a second terminal; Ctrl+C in the fi
 ```
 
 - **Choose:** a model, suite, scene and object layout (0-49).
+  - The model can be any `runs/*` small VLA, or `lerobot/smolvla_libero`.
+  - SmolVLA is run as `lerobot-eval` runs it. It takes about 30 s to load the first time, then runs at
+    about 3-4 steps per second, so an episode takes 30-90 s.
 - **Instruction:** pick one of the 40 training instructions or a paraphrase from the list, or type any text.
 - **Perturbation:** optional, with a level (section 3).
 - **Buttons:**
