@@ -305,10 +305,11 @@ def handler(st):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--port", type=int, default=7860)
+    ap.add_argument("--host", default="127.0.0.1", help="0.0.0.0 to serve other machines (e.g. a container)")
     ap.add_argument("--threads", type=int, default=8)
     a = ap.parse_args()
     st = Studio(a.threads)
-    srv = ThreadingHTTPServer(("127.0.0.1", a.port), handler(st))
+    srv = ThreadingHTTPServer((a.host, a.port), handler(st))
     srv.daemon_threads = True
     print(f"studio: open http://127.0.0.1:{a.port}  (Ctrl+C to quit)", flush=True)
     try:

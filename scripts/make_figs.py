@@ -143,9 +143,9 @@ def read_video(src):
     return fr
 
 
-def to_gif(srcs, labels, dst, stride=2, scale=0.5, fps=10):
-    """One or more clips (agentview | wrist) stacked vertically, each with a caption bar; shorter clips hold
-    their last frame."""
+def to_gif(srcs, labels, dst, stride=2, scale=0.5, fps=10, colors=128, agent_only=False, method=Image.Quantize.MEDIANCUT):
+    """One or more clips (agentview | wrist, or agentview only) stacked vertically, each with a caption bar;
+    shorter clips hold their last frame."""
     from PIL import ImageDraw
     clips = [read_video(s) for s in srcs]
     n = max(len(c) for c in clips)
@@ -154,12 +154,13 @@ def to_gif(srcs, labels, dst, stride=2, scale=0.5, fps=10):
     for i in idx:
         rows = []
         for c, lab in zip(clips, labels):
-            im = Image.fromarray(c[min(i, len(c) - 1)])
+            f = c[min(i, len(c) - 1)]
+            im = Image.fromarray(f[:, :f.shape[1] // 2] if agent_only else f)
             im = im.resize((int(im.width * scale), int(im.height * scale)), Image.LANCZOS)
             bar = Image.new("RGB", (im.width, 16), (0, 0, 0))
             ImageDraw.Draw(bar).text((4, 2), lab, fill=(255, 255, 255))
             rows.append(np.concatenate([np.asarray(bar), np.asarray(im)], 0))
-        ims.append(Image.fromarray(np.concatenate(rows, 0)).quantize(colors=128, method=Image.Quantize.MEDIANCUT))
+        ims.append(Image.fromarray(np.concatenate(rows, 0)).quantize(colors=colors, method=method))
     ims[0].save(dst, save_all=True, append_images=ims[1:], duration=1000 // fps, loop=0)
 
 
@@ -181,6 +182,14 @@ PICKS = {
 }
 
 
+def studio():
+    """The same scene and typed instruction for both models, recorded with studio.py."""
+    to_gif([f"media_full/studio/140504_libero_goal_t1_l0_fail.mp4", f"media_full/studio/140631_libero_goal_t1_l0_fail.mp4"],
+           ["small VLA (6.2M): 'turn on the stove'", "SmolVLA (450M): 'turn on the stove'"],
+           "media/studio_compare.gif", stride=8, scale=1.0, agent_only=True,
+           colors=256, method=Image.Quantize.FASTOCTREE)              # keeps the small red burner rings
+
+
 def rollouts():
     for name, (srcs, labels, stride) in PICKS.items():
         to_gif(srcs, labels, f"media/{name}.gif", stride=stride)
@@ -188,4 +197,4 @@ def rollouts():
 
 
 if __name__ == "__main__":
-    {"curves": curves, "flow": flow, "rollouts": rollouts}[sys.argv[1]]()
+    {"curves": curves, "flow": flow, "rollouts": rollouts, "studio": studio}[sys.argv[1]]()

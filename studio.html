@@ -45,7 +45,7 @@
   .buttons button { flex: 1; }
   .check { display: flex; align-items: center; gap: 6px; margin-top: 10px; font-size: 13px; }
   .view { background: var(--view); border-radius: 8px; overflow: hidden; }
-  .view img { display: block; width: 100%; height: auto; }
+  .view img { display: block; width: 100%; height: auto; aspect-ratio: 2 / 1; }
   .caps { display: flex; justify-content: space-between; color: var(--muted); font-size: 12px; margin: 6px 2px 0; }
   .status { display: flex; align-items: center; gap: 12px; margin-top: 12px; flex-wrap: wrap; }
   .bar { flex: 1; min-width: 160px; height: 8px; background: var(--line); border-radius: 4px; overflow: hidden; }
@@ -67,7 +67,7 @@
 <body>
 <header>
   <h1>VLA Studio</h1>
-  <span>Choose a LIBERO scene and an instruction, then watch the small VLA carry it out, live from the simulator.</span>
+  <span>Choose a LIBERO scene and an instruction, then watch a VLA (the small one built here, or SmolVLA) carry it out, live from the simulator.</span>
 </header>
 <main>
   <section class="panel">
@@ -115,7 +115,7 @@
   </section>
 
   <section>
-    <div class="view"><img id="live" src="/stream" alt="live camera views"></div>
+    <div class="view"><img id="live" alt="live camera views"></div>
     <div class="caps"><span>agentview camera</span><span>wrist camera</span></div>
     <div class="panel" style="margin-top:12px">
       <div class="status">
@@ -225,6 +225,7 @@ $("preview").onclick = () => post("/preview");
 $("go").onclick = () => post("/run");
 $("stop").onclick = () => fetch("/stop", {method: "POST"});
 init();
+window.addEventListener("load", () => { $("live").src = "/stream"; });   // the stream never ends loading
 </script>
 </body>
 </html>

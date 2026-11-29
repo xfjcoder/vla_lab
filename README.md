@@ -7,6 +7,13 @@ How the small VLA of Stage 2 is built and trained (theory, structure, GIFs): [do
 To run the models yourself (watch episodes, type your own instructions, perturb the scene, train):
 [docs/try_it.md](docs/try_it.md).
 
+**VLA Studio** ([docs/studio.md](docs/studio.md)):
+- A local web page: pick a scene, a model (the small VLA built here or SmolVLA) and any instruction, and watch
+  the robot carry it out live.
+- `env -u PYTHONPATH MUJOCO_GL=egl .venv/bin/python studio.py`, then open http://127.0.0.1:7860.
+
+![VLA Studio](media/studio.png)
+
 ## Plan
 
 Each stage has a gate written down before it starts. An experiment that would take more than about 4 h on this
