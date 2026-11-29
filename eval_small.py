@@ -49,6 +49,9 @@ def main():
     ap.add_argument("--n-exec", type=int, default=5)
     ap.add_argument("--steps", type=int, default=10, help="flow integration steps")
     ap.add_argument("--seed", type=int, default=1000)
+    ap.add_argument("--layout-block", type=int, default=0,
+                    help="LeRobot ties env i to LIBERO initial state (object layout) i, and each reset moves it on "
+                         "by n; the seed does not change it. Block b uses layouts b*n .. b*n + n - 1.")
     ap.add_argument("--threads", type=int, default=8)
     ap.add_argument("--out")
     ap.add_argument("--video", help="directory: save env 0 of each task (agentview | wrist) as mp4")
@@ -76,6 +79,8 @@ def main():
         env = envs[tid]
         t0 = time.time()
         prep = prepare_canonical_observation if env.metadata.get("canonical_observations", False) else preprocess_observation
+        for _ in range(a.layout_block):
+            env.reset(seed=[a.seed + tid * 100 + i for i in range(a.n)])
         obs, _ = env.reset(seed=[a.seed + tid * 100 + i for i in range(a.n)])
         text = list(env.call("task_description"))[0]
         txt = torch.from_numpy(encode_texts([text])).repeat(a.n, 1)
@@ -122,7 +127,7 @@ def main():
     K, N = sum(r["success"] for r in results), sum(r["n"] for r in results)
     lo, hi = wilson(K, N)
     summary = dict(run=a.run, suite=a.suite, success=K, n=N, pc=round(100 * K / N, 1),
-                   ci95=[round(100 * lo, 1), round(100 * hi, 1)], n_exec=a.n_exec, min=round((time.time() - t_all) / 60, 1))
+                   ci95=[round(100 * lo, 1), round(100 * hi, 1)], n_exec=a.n_exec, layout_block=a.layout_block, min=round((time.time() - t_all) / 60, 1))
     print(summary, flush=True)
     if a.out:
         json.dump(dict(summary=summary, tasks=results), open(a.out, "w"), indent=1)

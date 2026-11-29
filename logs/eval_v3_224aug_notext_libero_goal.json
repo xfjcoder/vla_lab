@@ -1,0 +1,108 @@
+{
+ "summary": {
+  "run": "runs/v3_224aug_notext",
+  "suite": "libero_goal",
+  "success": 5,
+  "n": 50,
+  "pc": 10.0,
+  "ci95": [
+   4.3,
+   21.4
+  ],
+  "n_exec": 5,
+  "layout_block": 0,
+  "min": 6.9
+ },
+ "tasks": [
+  {
+   "task_id": 0,
+   "task": "open the middle drawer of the cabinet",
+   "success": 1,
+   "n": 5,
+   "steps": 300,
+   "inferences": 60,
+   "s": 37.3
+  },
+  {
+   "task_id": 1,
+   "task": "put the bowl on the stove",
+   "success": 1,
+   "n": 5,
+   "steps": 300,
+   "inferences": 60,
+   "s": 41.2
+  },
+  {
+   "task_id": 2,
+   "task": "put the wine bottle on top of the cabinet",
+   "success": 1,
+   "n": 5,
+   "steps": 300,
+   "inferences": 60,
+   "s": 40.4
+  },
+  {
+   "task_id": 3,
+   "task": "open the top drawer and put the bowl inside",
+   "success": 0,
+   "n": 5,
+   "steps": 300,
+   "inferences": 60,
+   "s": 41.6
+  },
+  {
+   "task_id": 4,
+   "task": "put the bowl on top of the cabinet",
+   "success": 1,
+   "n": 5,
+   "steps": 300,
+   "inferences": 60,
+   "s": 41.2
+  },
+  {
+   "task_id": 5,
+   "task": "push the plate to the front of the stove",
+   "success": 1,
+   "n": 5,
+   "steps": 300,
+   "inferences": 60,
+   "s": 40.2
+  },
+  {
+   "task_id": 6,
+   "task": "put the cream cheese in the bowl",
+   "success": 0,
+   "n": 5,
+   "steps": 300,
+   "inferences": 60,
+   "s": 41.9
+  },
+  {
+   "task_id": 7,
+   "task": "turn on the stove",
+   "success": 0,
+   "n": 5,
+   "steps": 300,
+   "inferences": 60,
+   "s": 41.2
+  },
+  {
+   "task_id": 8,
+   "task": "put the bowl on the plate",
+   "success": 0,
+   "n": 5,
+   "steps": 300,
+   "inferences": 60,
+   "s": 41.4
+  },
+  {
+   "task_id": 9,
+   "task": "put the wine bottle on the rack",
+   "success": 0,
+   "n": 5,
+   "steps": 300,
+   "inferences": 60,
+   "s": 40.7
+  }
+ ]
+}

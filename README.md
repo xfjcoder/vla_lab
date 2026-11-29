@@ -121,38 +121,69 @@ All results are LIBERO-Object, 10 tasks x 5 episodes:
     every step.
   - Training picks one copy per sample, then runs the same 7k steps (2.35 s per step from disk, 4.6 h).
   - Evaluation uses a centre crop. Validation loss 0.352.
-  - Both 224 px models were evaluated with a second seed (2000) to double the episodes:
+  - **Evaluation caveat, found here.** LeRobot ties sub-environment i to LIBERO's fixed initial state i (the
+    object layout), and the seed does not change it: the first image is identical across seeds. Every
+    evaluation above, and SmolVLA's in 1b, used layouts 0-4 of each task (0-2 for SmolVLA). A rerun with
+    another seed repeats the same layouts with different sampling noise.
+    - `eval_small.py --layout-block b` uses layouts 5b to 5b+4: each reset moves every sub-environment on by
+      n layouts.
+  - Both 224 px models on two layout blocks (100 distinct layouts):
 
-| run | seed 1000 | seed 2000 | total | 95% CI |
-|---|---|---|---|---|
-| v2_224 (no crops) | 27/50 | 26/50 | 53/100 = 53% | 43-63 |
-| v3_224aug (crops) | 33/50 | 33/50 | 66/100 = 66% | 56-75 |
+| run | layouts 0-4 | same layouts, seed 2000 | layouts 5-9 | distinct layouts total | 95% CI |
+|---|---|---|---|---|---|
+| v2_224 (no crops) | 27/50 | 26/50 | 26/50 | 53/100 = 53% | 43-63 |
+| v3_224aug (crops) | 33/50 | 33/50 | 28/50 | 61/100 = 61% | 51-70 |
 
-  - Crops probably help, but not conclusively (z = 1.9, p = 0.06).
-  - The change is uneven across tasks. Orange juice went from 1/10 to 10/10; cream cheese went from 8/10 to
-    3/10.
-  - On LIBERO-Object, 66% is still well below the OpenVLA paper's baselines: Diffusion Policy 92.5% and
-    fine-tuned Octo 85.7%. (Their four-suite averages, 72-75%, are lower because Object is the easiest suite.)
-    It is close to SmolVLA's reduced re-run here, 22/30 = 73% on Object.
+  - **Crops: no significant gain** (z = 1.1, p = 0.25). The first block favoured them, and the second
+    nearly erased the gap.
+  - The per-task changes are consistent across blocks and cancel out. Orange juice went from 1/15 to 15/15
+    episodes; cream cheese from 11/15 to 3/15.
+  - On LIBERO-Object, 61% is well below the OpenVLA paper's baselines: Diffusion Policy 92.5% and fine-tuned
+    Octo 85.7%. (Their four-suite averages, 72-75%, are lower because Object is the easiest suite.) It is
+    near SmolVLA's reduced re-run here, 22/30 = 73% on Object, on layouts 0-2.
+  - Two cached crop copies are a weak form of augmentation. Fresh crops at every step, with a trainable
+    encoder, are what Diffusion Policy uses, and they need a GPU (see [docs/gpu.md](docs/gpu.md)).
 
-**2c: all four suites, v3_224aug.** 10 tasks x 5 episodes each (Object: 100 episodes).
+**2c: all four suites, v3_224aug.** 10 tasks x 5 episodes each (layouts 0-4); Object over layouts 0-9.
 
 | suite | small VLA, 6M | 95% CI | SmolVLA, reduced run here | Diffusion Policy (OpenVLA paper) |
 |---|---|---|---|---|
 | Spatial | 32/50 = 64% | 50-76 | 17/30 = 57% | 78.3 |
-| Object | 66/100 = 66% | 56-75 | 22/30 = 73% | 92.5 |
+| Object | 61/100 = 61% | 51-70 | 22/30 = 73% | 92.5 |
 | Goal | 33/50 = 66% | 52-78 | 24/30 = 80% | 68.3 |
 | Long | 17/50 = 34% | 22-48 | 14/30 = 47% | 50.5 |
-| average | 57.5% | | 64.2% | 72.4 |
+| average | 56% | | 64.2% | 72.4 |
 
 - **Per task:**
   - Spatial: 1 3 4 4 1 2 5 5 3 4.
   - Goal: 3 5 5 2 4 4 2 5 1 2.
   - Long: 1 3 5 2 1 3 2 0 0 0. Its last three tasks never succeed.
-- **Comparison:** a 6M-parameter head on frozen ImageNet features, trained on a laptop CPU, comes within ~7
+- **Comparison:** a 6M-parameter head on frozen ImageNet features, trained on a laptop CPU, comes within ~8
   points of SmolVLA (0.45B, VLM backbone) on this CPU. Per suite, every CI overlaps SmolVLA's.
 - **Gap to the paper:** it trails Diffusion Policy most on Object and Long.
-- **Remaining:** the no-language ablation.
+
+**No-language ablation (v3_224aug_notext): the model uses the instruction.** Same features and crops, the
+instruction embedding blanked during training and evaluation. Layouts 0-4.
+
+| suite | with instruction | without | 95% CI without |
+|---|---|---|---|
+| Goal | 33/50 = 66% | 5/50 = 10% | 4-21 |
+| Object | 33/50 = 66% | 15/50 = 30% | 19-44 |
+
+- **Goal:** the scene is shared and only the instruction names the task. Without it, success falls to about
+  what one fixed behaviour gets on 1 of 10 tasks; per task 1 1 1 0 1 1 0 0 0 0.
+- **Object:** the layout partly identifies the task, so it keeps more: 2 0 0 1 3 0 0 2 5 2.
+- **Validation loss barely changed** (0.359 vs 0.352). On this data, loss is a poor proxy for success; the
+  instruction matters on a minority of frames, but they decide the episode.
+
+**Stage 2 summary.**
+- A 6.2M-parameter flow-matching action head on frozen ResNet-18 features and a MiniLM instruction
+  embedding reaches 56% average over the four LIBERO suites. SmolVLA reaches 64% under the same CPU
+  evaluation.
+- Resolution mattered: 128 to 224 px took LIBERO-Object from 32% to 53%, the one change shown to work.
+- Cached-crop augmentation did not show a significant gain.
+- The model uses language: blanking the instruction drops Goal from 66% to 10%.
+- Next steps need a trainable encoder, so a GPU.
 
 ### Stage 3: GPU work on RunPod
 
