@@ -241,7 +241,9 @@ class Studio:
 
 
 def handler(st):
-    page = open(f"{HERE}/studio.html", "rb").read
+    def page():
+        with open(f"{HERE}/studio.html", "rb") as f:
+            return f.read()
 
     class H(BaseHTTPRequestHandler):
         def log_message(self, *a):

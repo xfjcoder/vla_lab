@@ -139,7 +139,17 @@
 <script>
 const $ = id => document.getElementById(id);
 const NAMES = {libero_goal: "Goal", libero_spatial: "Spatial", libero_object: "Object", libero_10: "Long"};
-const LEVELS = {none: 0, camera: 0.1, light: 0.3, objects: 0.03, noise: 0.05};
+const MODELS = {
+  "runs/v3_224aug": "Small VLA, best: 224 px + crops (avg 56%)",
+  "runs/v2_224": "Small VLA: 224 px, no crops",
+  "runs/v3_224aug_notext": "Small VLA: trained without instructions",
+  "runs/v1": "Small VLA: first version, 128 px",
+  "runs/v1_s5000": "Small VLA: 128 px, step 5000",
+  "runs/v1_s9500": "Small VLA: 128 px, step 9500",
+  "runs/v1_s15000": "Small VLA: 128 px, step 15000",
+  "lerobot/smolvla_libero": "SmolVLA, 450M parameters (avg 64%)",
+};
+const LEVELS ={none: 0, camera: 0.1, light: 0.3, objects: 0.03, noise: 0.05};
 let cfg = null, current = null;
 
 function esc(s) { return String(s).replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c])); }
@@ -156,7 +166,10 @@ function ownInstr() {
 
 async function init() {
   cfg = await (await fetch("/config")).json();
-  $("run").innerHTML = cfg.runs.map(r => `<option ${r === "runs/v3_224aug" ? "selected" : ""}>${r}</option>`).join("");
+  const own = cfg.runs.filter(r => r.startsWith("runs/")), pre = cfg.runs.filter(r => !r.startsWith("runs/"));
+  const opt = r => `<option value="${r}" ${r === "runs/v3_224aug" ? "selected" : ""}>${esc(MODELS[r] || r)}</option>`;
+  $("run").innerHTML = `<optgroup label="Built from scratch here (6.2M parameters)">${own.map(opt).join("")}</optgroup>` +
+                       `<optgroup label="Pretrained">${pre.map(opt).join("")}</optgroup>`;
   $("suite").innerHTML = Object.keys(cfg.tasks).map(s => `<option value="${s}">${NAMES[s] || s}</option>`).join("");
   let html = "";
   for (const [s, ts] of Object.entries(cfg.tasks))
@@ -195,7 +208,7 @@ async function poll() {
     $("hist").innerHTML = history.map(h => `<tr><td>${h.time}</td>
       <td>${NAMES[h.suite]} ${h.task}, layout ${h.layout}${h.probe !== "none" ? `<br>${h.probe} ${h.level}` : ""}</td>
       <td>${esc(h.instruction) || "(blank)"}${h.instruction === h.scene_task ? "" : `<br><span class="hint">scene: ${esc(h.scene_task)}</span>`}</td>
-      <td>${esc(h.run.replace("runs/", ""))}</td>
+      <td>${esc(h.run.startsWith("runs/") ? "small: " + h.run.slice(5) : "SmolVLA")}</td>
       <td class="${h.done ? "ok" : h.result === "stopped" ? "" : "bad"}">${h.result}</td><td>${h.steps}</td>
       <td><a href="/video/${encodeURIComponent(h.video)}" target="_blank">mp4</a></td></tr>`).join("");
   } catch (e) { $("note").textContent = "lost connection to studio.py"; }
