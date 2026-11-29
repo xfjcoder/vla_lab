@@ -59,6 +59,8 @@ def main():
                     choices=["none", "camera", "light", "objects", "noise", "paraphrase"], help="see probes.py")
     ap.add_argument("--level", type=float, default=0.0)
     ap.add_argument("--video", help="directory: save every episode (agentview | wrist) as mp4")
+    ap.add_argument("--instruction", help="replace each task's instruction with this text (success is still "
+                                          "judged on the original task)")
     a = ap.parse_args()
     torch.set_num_threads(a.threads)
     from lerobot.envs.configs import LiberoEnvConfig
@@ -91,7 +93,8 @@ def main():
         if physical:
             obs = probes.apply_physical(env, a.probe, a.level, rng)
         text = list(env.call("task_description"))[0]
-        txt = torch.from_numpy(encode_texts([probes.instruction(text, a.probe)])).repeat(a.n, 1)
+        used = a.instruction if a.instruction is not None else probes.instruction(text, a.probe)
+        txt = torch.from_numpy(encode_texts([used])).repeat(a.n, 1)
         max_steps = env.call("_max_episode_steps")[0]
         done = np.zeros(a.n, bool)
         succ = np.zeros(a.n, bool)
@@ -134,7 +137,7 @@ def main():
             for i in range(a.n):
                 lay = a.layout_block * a.n + i
                 save_video(f"{a.video}/{a.suite}_t{tid}_l{lay}_{'ok' if succ[i] else 'fail'}.mp4", frames[i])
-        results.append(dict(task_id=tid, task=text, used=probes.instruction(text, a.probe), success=k, n=a.n, steps=step, inferences=n_inf,
+        results.append(dict(task_id=tid, task=text, used=used, success=k, n=a.n, steps=step, inferences=n_inf,
                             s=round(time.time() - t0, 1)))
         print(results[-1], flush=True)
         env.close()
