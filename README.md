@@ -135,6 +135,25 @@ All results are LIBERO-Object, 10 tasks x 5 episodes:
     fine-tuned Octo 85.7%. (Their four-suite averages, 72-75%, are lower because Object is the easiest suite.)
     It is close to SmolVLA's reduced re-run here, 22/30 = 73% on Object.
 
+**2c: all four suites, v3_224aug.** 10 tasks x 5 episodes each (Object: 100 episodes).
+
+| suite | small VLA, 6M | 95% CI | SmolVLA, reduced run here | Diffusion Policy (OpenVLA paper) |
+|---|---|---|---|---|
+| Spatial | 32/50 = 64% | 50-76 | 17/30 = 57% | 78.3 |
+| Object | 66/100 = 66% | 56-75 | 22/30 = 73% | 92.5 |
+| Goal | 33/50 = 66% | 52-78 | 24/30 = 80% | 68.3 |
+| Long | 17/50 = 34% | 22-48 | 14/30 = 47% | 50.5 |
+| average | 57.5% | | 64.2% | 72.4 |
+
+- **Per task:**
+  - Spatial: 1 3 4 4 1 2 5 5 3 4.
+  - Goal: 3 5 5 2 4 4 2 5 1 2.
+  - Long: 1 3 5 2 1 3 2 0 0 0. Its last three tasks never succeed.
+- **Comparison:** a 6M-parameter head on frozen ImageNet features, trained on a laptop CPU, comes within ~7
+  points of SmolVLA (0.45B, VLM backbone) on this CPU. Per suite, every CI overlaps SmolVLA's.
+- **Gap to the paper:** it trails Diffusion Policy most on Object and Long.
+- **Remaining:** the no-language ablation.
+
 ### Stage 3: GPU work on RunPod
 
 Fine-tuning a real VLA (SmolVLA or π0.5) for one of the following:
