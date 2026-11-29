@@ -1,0 +1,40 @@
+{
+ "summary": {
+  "run": "runs/v3_224aug",
+  "suite": "libero_goal",
+  "success": 5,
+  "n": 10,
+  "pc": 50.0,
+  "ci95": [
+   23.7,
+   76.3
+  ],
+  "n_exec": 5,
+  "layout_block": 0,
+  "probe": "camera",
+  "level": 0.2,
+  "min": 3.4
+ },
+ "tasks": [
+  {
+   "task_id": 4,
+   "task": "put the bowl on top of the cabinet",
+   "used": "put the bowl on top of the cabinet",
+   "success": 4,
+   "n": 5,
+   "steps": 299,
+   "inferences": 60,
+   "s": 85.3
+  },
+  {
+   "task_id": 9,
+   "task": "put the wine bottle on the rack",
+   "used": "put the wine bottle on the rack",
+   "success": 1,
+   "n": 5,
+   "steps": 299,
+   "inferences": 60,
+   "s": 116.4
+  }
+ ]
+}

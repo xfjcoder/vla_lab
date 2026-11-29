@@ -1,0 +1,40 @@
+{
+ "summary": {
+  "run": "runs/v3_224aug",
+  "suite": "libero_goal",
+  "success": 3,
+  "n": 10,
+  "pc": 30.0,
+  "ci95": [
+   10.8,
+   60.3
+  ],
+  "n_exec": 5,
+  "layout_block": 0,
+  "probe": "objects",
+  "level": 0.06,
+  "min": 4.0
+ },
+ "tasks": [
+  {
+   "task_id": 0,
+   "task": "open the middle drawer of the cabinet",
+   "used": "open the middle drawer of the cabinet",
+   "success": 0,
+   "n": 5,
+   "steps": 290,
+   "inferences": 58,
+   "s": 135.4
+  },
+  {
+   "task_id": 5,
+   "task": "push the plate to the front of the stove",
+   "used": "push the plate to the front of the stove",
+   "success": 3,
+   "n": 5,
+   "steps": 290,
+   "inferences": 58,
+   "s": 96.8
+  }
+ ]
+}

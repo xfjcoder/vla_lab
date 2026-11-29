@@ -1,0 +1,40 @@
+{
+ "summary": {
+  "run": "runs/v3_224aug",
+  "suite": "libero_goal",
+  "success": 2,
+  "n": 10,
+  "pc": 20.0,
+  "ci95": [
+   5.7,
+   51.0
+  ],
+  "n_exec": 5,
+  "layout_block": 0,
+  "probe": "light",
+  "level": 0.3,
+  "min": 3.8
+ },
+ "tasks": [
+  {
+   "task_id": 3,
+   "task": "open the top drawer and put the bowl inside",
+   "used": "open the top drawer and put the bowl inside",
+   "success": 1,
+   "n": 5,
+   "steps": 299,
+   "inferences": 60,
+   "s": 125.8
+  },
+  {
+   "task_id": 8,
+   "task": "put the bowl on the plate",
+   "used": "put the bowl on the plate",
+   "success": 1,
+   "n": 5,
+   "steps": 299,
+   "inferences": 60,
+   "s": 96.5
+  }
+ ]
+}

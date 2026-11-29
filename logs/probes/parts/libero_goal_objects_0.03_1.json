@@ -1,0 +1,40 @@
+{
+ "summary": {
+  "run": "runs/v3_224aug",
+  "suite": "libero_goal",
+  "success": 2,
+  "n": 10,
+  "pc": 20.0,
+  "ci95": [
+   5.7,
+   51.0
+  ],
+  "n_exec": 5,
+  "layout_block": 0,
+  "probe": "objects",
+  "level": 0.03,
+  "min": 3.8
+ },
+ "tasks": [
+  {
+   "task_id": 1,
+   "task": "put the bowl on the stove",
+   "used": "put the bowl on the stove",
+   "success": 2,
+   "n": 5,
+   "steps": 290,
+   "inferences": 58,
+   "s": 107.0
+  },
+  {
+   "task_id": 6,
+   "task": "put the cream cheese in the bowl",
+   "used": "put the cream cheese in the bowl",
+   "success": 0,
+   "n": 5,
+   "steps": 290,
+   "inferences": 58,
+   "s": 115.8
+  }
+ ]
+}

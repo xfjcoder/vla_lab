@@ -1,0 +1,118 @@
+{
+ "summary": {
+  "run": "runs/v3_224aug",
+  "suite": "libero_goal",
+  "probe": "objects",
+  "level": 0.03,
+  "success": 24,
+  "n": 50,
+  "pc": 48.0,
+  "ci95": [
+   34.8,
+   61.5
+  ],
+  "min": 4.0
+ },
+ "tasks": [
+  {
+   "task_id": 0,
+   "task": "open the middle drawer of the cabinet",
+   "used": "open the middle drawer of the cabinet",
+   "success": 2,
+   "n": 5,
+   "steps": 290,
+   "inferences": 58,
+   "s": 117.8
+  },
+  {
+   "task_id": 1,
+   "task": "put the bowl on the stove",
+   "used": "put the bowl on the stove",
+   "success": 2,
+   "n": 5,
+   "steps": 290,
+   "inferences": 58,
+   "s": 107.0
+  },
+  {
+   "task_id": 2,
+   "task": "put the wine bottle on top of the cabinet",
+   "used": "put the wine bottle on top of the cabinet",
+   "success": 4,
+   "n": 5,
+   "steps": 290,
+   "inferences": 58,
+   "s": 89.7
+  },
+  {
+   "task_id": 3,
+   "task": "open the top drawer and put the bowl inside",
+   "used": "open the top drawer and put the bowl inside",
+   "success": 0,
+   "n": 5,
+   "steps": 290,
+   "inferences": 58,
+   "s": 127.4
+  },
+  {
+   "task_id": 4,
+   "task": "put the bowl on top of the cabinet",
+   "used": "put the bowl on top of the cabinet",
+   "success": 3,
+   "n": 5,
+   "steps": 290,
+   "inferences": 58,
+   "s": 101.2
+  },
+  {
+   "task_id": 5,
+   "task": "push the plate to the front of the stove",
+   "used": "push the plate to the front of the stove",
+   "success": 4,
+   "n": 5,
+   "steps": 290,
+   "inferences": 58,
+   "s": 94.1
+  },
+  {
+   "task_id": 6,
+   "task": "put the cream cheese in the bowl",
+   "used": "put the cream cheese in the bowl",
+   "success": 0,
+   "n": 5,
+   "steps": 290,
+   "inferences": 58,
+   "s": 115.8
+  },
+  {
+   "task_id": 7,
+   "task": "turn on the stove",
+   "used": "turn on the stove",
+   "success": 5,
+   "n": 5,
+   "steps": 75,
+   "inferences": 15,
+   "s": 48.7
+  },
+  {
+   "task_id": 8,
+   "task": "put the bowl on the plate",
+   "used": "put the bowl on the plate",
+   "success": 2,
+   "n": 5,
+   "steps": 290,
+   "inferences": 58,
+   "s": 100.2
+  },
+  {
+   "task_id": 9,
+   "task": "put the wine bottle on the rack",
+   "used": "put the wine bottle on the rack",
+   "success": 2,
+   "n": 5,
+   "steps": 290,
+   "inferences": 58,
+   "s": 102.9
+  }
+ ]
+}

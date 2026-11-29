@@ -1,0 +1,118 @@
+{
+ "summary": {
+  "run": "runs/v3_224aug",
+  "suite": "libero_goal",
+  "probe": "paraphrase",
+  "level": 0.0,
+  "success": 26,
+  "n": 50,
+  "pc": 52.0,
+  "ci95": [
+   38.5,
+   65.2
+  ],
+  "min": 6.3
+ },
+ "tasks": [
+  {
+   "task_id": 0,
+   "task": "open the middle drawer of the cabinet",
+   "used": "pull open the cabinet's middle drawer",
+   "success": 1,
+   "n": 5,
+   "steps": 300,
+   "inferences": 60,
+   "s": 35.3
+  },
+  {
+   "task_id": 1,
+   "task": "put the bowl on the stove",
+   "used": "place the bowl onto the stove",
+   "success": 4,
+   "n": 5,
+   "steps": 300,
+   "inferences": 60,
+   "s": 34.7
+  },
+  {
+   "task_id": 2,
+   "task": "put the wine bottle on top of the cabinet",
+   "used": "place the wine bottle on the cabinet's top",
+   "success": 3,
+   "n": 5,
+   "steps": 300,
+   "inferences": 60,
+   "s": 36.7
+  },
+  {
+   "task_id": 3,
+   "task": "open the top drawer and put the bowl inside",
+   "used": "pull open the top drawer, then place the bowl in it",
+   "success": 2,
+   "n": 5,
+   "steps": 300,
+   "inferences": 60,
+   "s": 39.6
+  },
+  {
+   "task_id": 4,
+   "task": "put the bowl on top of the cabinet",
+   "used": "place the bowl on the cabinet's top",
+   "success": 2,
+   "n": 5,
+   "steps": 300,
+   "inferences": 60,
+   "s": 37.7
+  },
+  {
+   "task_id": 5,
+   "task": "push the plate to the front of the stove",
+   "used": "slide the plate in front of the stove",
+   "success": 5,
+   "n": 5,
+   "steps": 169,
+   "inferences": 34,
+   "s": 27.7
+  },
+  {
+   "task_id": 6,
+   "task": "put the cream cheese in the bowl",
+   "used": "place the cream cheese into the bowl",
+   "success": 0,
+   "n": 5,
+   "steps": 300,
+   "inferences": 60,
+   "s": 41.0
+  },
+  {
+   "task_id": 7,
+   "task": "turn on the stove",
+   "used": "switch the stove on",
+   "success": 3,
+   "n": 5,
+   "steps": 300,
+   "inferences": 60,
+   "s": 36.0
+  },
+  {
+   "task_id": 8,
+   "task": "put the bowl on the plate",
+   "used": "place the bowl onto the plate",
+   "success": 4,
+   "n": 5,
+   "steps": 300,
+   "inferences": 60,
+   "s": 34.2
+  },
+  {
+   "task_id": 9,
+   "task": "put the wine bottle on the rack",
+   "used": "move the wine bottle to the rack",
+   "success": 2,
+   "n": 5,
+   "steps": 300,
+   "inferences": 60,
+   "s": 38.5
+  }
+ ]
+}

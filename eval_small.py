@@ -14,6 +14,7 @@ import numpy as np
 import torch
 
 from scripts.cache_feats import encode_texts, image_encoder, prep as prep_img
+import probes
 from vla_small import Norm, SmallVLA
 
 
@@ -54,6 +55,9 @@ def main():
                          "by n; the seed does not change it. Block b uses layouts b*n .. b*n + n - 1.")
     ap.add_argument("--threads", type=int, default=8)
     ap.add_argument("--out")
+    ap.add_argument("--probe", default="none",
+                    choices=["none", "camera", "light", "objects", "noise", "paraphrase"], help="see probes.py")
+    ap.add_argument("--level", type=float, default=0.0)
     ap.add_argument("--video", help="directory: save every episode (agentview | wrist) as mp4")
     a = ap.parse_args()
     torch.set_num_threads(a.threads)
@@ -72,7 +76,9 @@ def main():
     task_ids = a.tasks if a.tasks else list(range(10))
     env_cfg = LiberoEnvConfig(task=a.suite, task_ids=task_ids)
     pre, _ = env_cfg.get_env_processors()
-    envs = make_env(env_cfg, n_envs=a.n, use_async_envs=a.n > 1)[a.suite]
+    physical = a.probe in probes.PHYSICAL                              # needs the simulators in this process
+    envs = make_env(env_cfg, n_envs=a.n, use_async_envs=a.n > 1 and not physical)[a.suite]
+    rng = np.random.default_rng(a.seed)
     gen = torch.Generator().manual_seed(a.seed)
     results, t_all = [], time.time()
     for tid in task_ids:
@@ -82,8 +88,10 @@ def main():
         for _ in range(a.layout_block):
             env.reset(seed=[a.seed + tid * 100 + i for i in range(a.n)])
         obs, _ = env.reset(seed=[a.seed + tid * 100 + i for i in range(a.n)])
+        if physical:
+            obs = probes.apply_physical(env, a.probe, a.level, rng)
         text = list(env.call("task_description"))[0]
-        txt = torch.from_numpy(encode_texts([text])).repeat(a.n, 1)
+        txt = torch.from_numpy(encode_texts([probes.instruction(text, a.probe)])).repeat(a.n, 1)
         max_steps = env.call("_max_episode_steps")[0]
         done = np.zeros(a.n, bool)
         succ = np.zeros(a.n, bool)
@@ -97,6 +105,8 @@ def main():
                     for cam in ("observation.images.image", "observation.images.image2"):
                         x = o[cam].float()
                         x = x / 255.0 if x.max() > 1.5 else x
+                        if a.probe == "noise":
+                            x = probes.noisy(x, a.level, gen)
                         g.append(enc(prep_img(x, feat["res"], feat["crop_frac"])).half().float())
                     img = torch.stack(g, 1)
                     s = torch.from_numpy(norm.state(o["observation.state"].numpy()).astype(np.float32))
@@ -124,14 +134,15 @@ def main():
             for i in range(a.n):
                 lay = a.layout_block * a.n + i
                 save_video(f"{a.video}/{a.suite}_t{tid}_l{lay}_{'ok' if succ[i] else 'fail'}.mp4", frames[i])
-        results.append(dict(task_id=tid, task=text, success=k, n=a.n, steps=step, inferences=n_inf,
+        results.append(dict(task_id=tid, task=text, used=probes.instruction(text, a.probe), success=k, n=a.n, steps=step, inferences=n_inf,
                             s=round(time.time() - t0, 1)))
         print(results[-1], flush=True)
         env.close()
     K, N = sum(r["success"] for r in results), sum(r["n"] for r in results)
     lo, hi = wilson(K, N)
     summary = dict(run=a.run, suite=a.suite, success=K, n=N, pc=round(100 * K / N, 1),
-                   ci95=[round(100 * lo, 1), round(100 * hi, 1)], n_exec=a.n_exec, layout_block=a.layout_block, min=round((time.time() - t_all) / 60, 1))
+                   ci95=[round(100 * lo, 1), round(100 * hi, 1)], n_exec=a.n_exec, layout_block=a.layout_block,
+                   probe=a.probe, level=a.level, min=round((time.time() - t_all) / 60, 1))
     print(summary, flush=True)
     if a.out:
         json.dump(dict(summary=summary, tasks=results), open(a.out, "w"), indent=1)
