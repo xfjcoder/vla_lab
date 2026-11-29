@@ -145,7 +145,6 @@ env -u PYTHONPATH MUJOCO_GL=egl .venv/bin/python eval_small.py --run runs/v3_224
 - The full probe sweep, which skips any configuration that already has a result in `logs/probes/`, is
   `scripts/run_probes.py`:
   - It runs 5 processes at a time; `--procs 3` uses less memory.
-  - The LIBERO-Spatial half has not run yet.
 
 ```bash
 env -u PYTHONPATH MUJOCO_GL=egl .venv/bin/python scripts/run_probes.py --run runs/v3_224aug --procs 3

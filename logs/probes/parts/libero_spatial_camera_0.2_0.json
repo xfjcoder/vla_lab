@@ -1,0 +1,60 @@
+{
+ "summary": {
+  "run": "runs/v3_224aug",
+  "suite": "libero_spatial",
+  "success": 3,
+  "n": 20,
+  "pc": 15.0,
+  "ci95": [
+   5.2,
+   36.0
+  ],
+  "n_exec": 5,
+  "layout_block": 0,
+  "probe": "camera",
+  "level": 0.2,
+  "min": 6.1
+ },
+ "tasks": [
+  {
+   "task_id": 0,
+   "task": "pick up the black bowl between the plate and the ramekin and place it on the plate",
+   "used": "pick up the black bowl between the plate and the ramekin and place it on the plate",
+   "success": 0,
+   "n": 5,
+   "steps": 279,
+   "inferences": 56,
+   "s": 106.9
+  },
+  {
+   "task_id": 3,
+   "task": "pick up the black bowl on the cookie box and place it on the plate",
+   "used": "pick up the black bowl on the cookie box and place it on the plate",
+   "success": 1,
+   "n": 5,
+   "steps": 279,
+   "inferences": 56,
+   "s": 96.3
+  },
+  {
+   "task_id": 6,
+   "task": "pick up the black bowl next to the cookie box and place it on the plate",
+   "used": "pick up the black bowl next to the cookie box and place it on the plate",
+   "success": 2,
+   "n": 5,
+   "steps": 279,
+   "inferences": 56,
+   "s": 84.6
+  },
+  {
+   "task_id": 9,
+   "task": "pick up the black bowl on the wooden cabinet and place it on the plate",
+   "used": "pick up the black bowl on the wooden cabinet and place it on the plate",
+   "success": 0,
+   "n": 5,
+   "steps": 279,
+   "inferences": 56,
+   "s": 70.7
+  }
+ ]
+}

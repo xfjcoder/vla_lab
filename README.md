@@ -75,44 +75,51 @@ So the laptop is for development and small checks, and the full evaluations go t
   settings differ (actions executed per chunk, seeds), CPU numerics. Settling it needs 50-episode runs on a GPU.
   Gate 1b passes only on its "documented reason" branch, and the reason is incomplete.
 
-**1c result (LIBERO-Goal; Spatial pending): the small VLA of Stage 2 is robust to lighting, fragile to object
-positions, camera shifts and pixel noise.**
-- **Why the small model and not SmolVLA:** a probe on SmolVLA costs hours on this CPU, against ~4-7 min for
+**1c result: for the small VLA of Stage 2, lighting and paraphrases have no measurable cost; object positions,
+large camera shifts and pixel noise do.**
+- **Why the small model and not SmolVLA:** a probe on SmolVLA costs hours on this CPU, against ~5 min for
   the small model (v3_224aug).
 - **Probes:** `probes.py`, run by `scripts/run_probes.py`.
   - Physical probes change the simulator after every reset (LIBERO rebuilds it on reset), in-process.
   - A control runs the same path with no change.
-- **Setup:** 10 tasks x 5 episodes, layouts 0-4.
-- **Interrupted:** the run was stopped after the Goal half because the machine ran low on memory; the
-  Spatial half has not run.
-- Levels: `media_full/probe_levels.png` (not in the repo).
+- **Setup:**
+  - LIBERO-Goal and LIBERO-Spatial, 10 tasks x 5 episodes each, layouts 0-4.
+  - Results and per-task counts: `logs/probes/`.
+  - Levels: `media_full/probe_levels.png` (not in the repo).
+- **p** is a two-proportion test of both suites together (100 episodes) against the control.
 
-| probe | level | success | 95% CI | per task |
-|---|---|---|---|---|
-| none (Stage 2c run) | | 33/50 = 66% | 52-78 | 3 5 5 2 4 4 2 5 1 2 |
-| control (physical path, no change) | | 30/50 = 60% | 46-72 | 3 4 4 1 4 5 0 5 1 3 |
-| camera moved sideways | 5 cm | 32/50 = 64% | 50-76 | 3 4 4 1 4 3 1 5 3 4 |
-| | 10 cm | 24/50 = 48% | 35-62 | 4 4 2 0 4 0 0 5 1 4 |
-| | 20 cm | 17/50 = 34% | 22-48 | 4 2 1 0 4 0 0 4 1 1 |
-| light, diffuse intensity | x0.3 | 29/50 = 58% | 44-71 | 3 4 4 1 4 4 0 5 1 3 |
-| | x1.8 | 30/50 = 60% | 46-72 | 4 3 4 1 4 3 0 5 2 4 |
-| objects moved, uniform in x and y | +-3 cm | 24/50 = 48% | 35-62 | 2 2 4 0 3 4 0 5 2 2 |
-| | +-6 cm | 14/50 = 28% | 18-42 | 0 1 2 0 3 3 0 5 0 0 |
-| pixel noise (std, images in [0, 1]) | 0.05 | 21/50 = 42% | 29-56 | 0 2 2 0 4 2 1 5 3 2 |
-| | 0.1 | 14/50 = 28% | 18-42 | 0 2 2 0 4 0 0 5 1 0 |
-| paraphrased instruction | | 26/50 = 52% | 39-65 | 1 4 3 2 2 5 0 3 4 2 |
+| probe | level | Goal | Spatial | both | p vs control |
+|---|---|---|---|---|---|
+| none (Stage 2c run) | | 33/50 = 66% | 32/50 = 64% | 65% | 0.19 |
+| **control** (physical path, no change) | | 30/50 = 60% | 26/50 = 52% | **56%** | |
+| camera moved sideways | 5 cm | 32/50 = 64% | 35/50 = 70% | 67% | 0.11 |
+| | 10 cm | 24/50 = 48% | 23/50 = 46% | 47% | 0.20 |
+| | 20 cm | 17/50 = 34% | 13/50 = 26% | **30%** | 0.0002 |
+| light, diffuse intensity | x0.3 | 29/50 = 58% | 29/50 = 58% | 58% | 0.78 |
+| | x1.8 | 30/50 = 60% | 21/50 = 42% | 51% | 0.48 |
+| objects moved, uniform in x and y | +-3 cm | 24/50 = 48% | 18/50 = 36% | **42%** | 0.048 |
+| | +-6 cm | 14/50 = 28% | 11/50 = 22% | **25%** | <0.0001 |
+| pixel noise (std, images in [0, 1]) | 0.05 | 21/50 = 42% | 25/50 = 50% | 46% | 0.16 |
+| | 0.1 | 14/50 = 28% | 16/50 = 32% | **30%** | 0.0002 |
+| paraphrased instruction | | 26/50 = 52% | 26/50 = 52% | 52% | 0.57 |
 
-- **Lighting: no measurable cost.** Even per task the counts barely move. Frozen ImageNet features
-  normalise brightness away at these levels.
-- **Object positions: the largest physical cost.** 6 cm halves success (60% to 28%).
+- **The control is 9 points below the Stage 2c run** on the same layouts (p = 0.19). The only differences
+  are one no-op step after reset and other sampling noise. So differences of ~10 points between single rows
+  are noise.
+- **Object positions: the largest cost, in both suites.** Up to 6 cm halves success (56% to 25%), and even
+  3 cm costs 14 points.
   - The policy imitates the demonstrations' fixed layouts rather than reaching for wherever the object is.
   - That matches LIBERO-PRO's finding for large VLAs.
-- **Camera: graded.** No cost at 5 cm; 48% at 10 cm and 34% at 20 cm.
-- **Pixel noise: costly for its size.** Noise of 0.05 is barely visible but costs 24 points. The features
-  were never trained with noise; cached crops do not cover it.
-- **Paraphrase: a moderate cost** (66% to 52%, CIs overlap). The MiniLM embedding of a paraphrase is close to
-  the original but not equal, and the head has seen only 40 instructions.
-- **Per task, the averages hide large differences.**
+- **Camera: graded.** No cost at 5 cm, 47% at 10 cm, 30% at 20 cm.
+- **Pixel noise: costly for its size.** Noise of 0.1 costs as much as a 20 cm camera shift. The features
+  were never trained with noise, and cached crops do not cover it.
+- **Lighting: no measurable cost.** Spatial at x1.8 drops to 42%, but that is within noise (p = 0.32 against
+  its own control).
+- **Paraphrase: no measurable cost against the control** (52% vs 56%). Against the 2c run it is 13 points
+  (p = 0.06).
+  - The MiniLM embedding of a paraphrase is close to the original.
+  - The Spatial paraphrases keep the landmark nouns ("cookie box", "ramekin").
+- **Per task, the averages hide large differences.** In Goal:
   - Task 7 ("turn on the stove") and task 4 ("put the bowl on top of the cabinet") hold 3-5/5 under every
     probe. Both are coarse targets.
   - Task 3 ("open the top drawer and put the bowl inside") and task 6 ("put the cream cheese in the bowl") are

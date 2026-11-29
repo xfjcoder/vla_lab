@@ -1,0 +1,50 @@
+{
+ "summary": {
+  "run": "runs/v3_224aug",
+  "suite": "libero_spatial",
+  "success": 7,
+  "n": 15,
+  "pc": 46.7,
+  "ci95": [
+   24.8,
+   69.9
+  ],
+  "n_exec": 5,
+  "layout_block": 0,
+  "probe": "objects",
+  "level": 0.03,
+  "min": 4.5
+ },
+ "tasks": [
+  {
+   "task_id": 1,
+   "task": "pick up the black bowl next to the ramekin and place it on the plate",
+   "used": "pick up the black bowl next to the ramekin and place it on the plate",
+   "success": 3,
+   "n": 5,
+   "steps": 270,
+   "inferences": 54,
+   "s": 81.3
+  },
+  {
+   "task_id": 4,
+   "task": "pick up the black bowl in the top drawer of the wooden cabinet and place it on the plate",
+   "used": "pick up the black bowl in the top drawer of the wooden cabinet and place it on the plate",
+   "success": 1,
+   "n": 5,
+   "steps": 270,
+   "inferences": 54,
+   "s": 97.6
+  },
+  {
+   "task_id": 7,
+   "task": "pick up the black bowl on the stove and place it on the plate",
+   "used": "pick up the black bowl on the stove and place it on the plate",
+   "success": 3,
+   "n": 5,
+   "steps": 270,
+   "inferences": 54,
+   "s": 83.7
+  }
+ ]
+}
