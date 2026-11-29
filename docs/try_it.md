@@ -39,6 +39,29 @@ Good first picks, which the best model usually solves:
 - LIBERO-Goal 4, "put the bowl on top of the cabinet".
 - LIBERO-Object 9, "orange juice into the basket".
 
+## Studio: pick and watch in the browser
+
+The easiest way in is a local web page:
+
+```bash
+env -u PYTHONPATH MUJOCO_GL=egl .venv/bin/python studio.py
+xdg-open http://127.0.0.1:7860          # in a second terminal; Ctrl+C in the first one quits
+```
+
+- **Choose:** a model, suite, scene and object layout (0-49).
+- **Instruction:** pick one of the 40 training instructions or a paraphrase from the list, or type any text.
+- **Perturbation:** optional, with a level (section 3).
+- **Buttons:**
+  - **Preview scene** shows the starting state.
+  - **Run** streams both cameras live while the robot works.
+  - **Stop** ends the episode.
+- **Runs table:** every run is listed with its result and an mp4, saved in `media_full/studio/`.
+- **Result:** "Scene task done" is judged on the scene's own task, not on typed text.
+
+The page only listens on 127.0.0.1, and it runs one episode at a time.
+
+The command-line equivalents follow.
+
 ## 1. Watch the small VLA do one task (about 15 s)
 
 ```bash

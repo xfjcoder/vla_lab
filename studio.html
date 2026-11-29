@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VLA Studio</title>
+<style>
+  :root {
+    --bg: #f6f7f9; --panel: #ffffff; --text: #1d2228; --muted: #65707c; --line: #dfe3e8;
+    --accent: #2f6fde; --accent-text: #ffffff; --ok: #1f8a4c; --bad: #c2412d; --warn: #b7791f;
+    --input: #ffffff; --view: #15171a;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #121417; --panel: #1b1e23; --text: #e6e8eb; --muted: #9aa3ad; --line: #2c3138;
+      --accent: #5b8ff0; --accent-text: #0d1117; --ok: #4cc27f; --bad: #ef6d58; --warn: #e0a84a;
+      --input: #14171b; --view: #0b0c0e;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+         font: 14px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  header { padding: 14px 16px; border-bottom: 1px solid var(--line); display: flex; gap: 12px;
+           align-items: baseline; flex-wrap: wrap; }
+  header h1 { font-size: 17px; margin: 0; }
+  header span { color: var(--muted); font-size: 13px; }
+  main { display: grid; grid-template-columns: 340px 1fr; gap: 16px; padding: 16px; max-width: 1500px; }
+  @media (max-width: 900px) { main { grid-template-columns: 1fr; } }
+  .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px; }
+  label { display: block; font-size: 12px; color: var(--muted); margin: 10px 0 4px; }
+  label:first-child { margin-top: 0; }
+  select, input[type=text], input[type=number], textarea {
+    width: 100%; padding: 7px 8px; border: 1px solid var(--line); border-radius: 6px;
+    background: var(--input); color: var(--text); font: inherit; }
+  textarea { resize: vertical; min-height: 54px; }
+  .row { display: flex; gap: 8px; }
+  .row > * { flex: 1; min-width: 0; }
+  .hint { font-size: 12px; color: var(--muted); margin-top: 4px; }
+  button { padding: 8px 12px; border-radius: 6px; border: 1px solid var(--line); background: var(--input);
+           color: var(--text); font: inherit; cursor: pointer; }
+  button.primary { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
+  button:disabled { opacity: .5; cursor: default; }
+  button.link { border: none; background: none; color: var(--accent); padding: 0; font-size: 12px; }
+  .buttons { display: flex; gap: 8px; margin-top: 14px; }
+  .buttons button { flex: 1; }
+  .check { display: flex; align-items: center; gap: 6px; margin-top: 10px; font-size: 13px; }
+  .view { background: var(--view); border-radius: 8px; overflow: hidden; }
+  .view img { display: block; width: 100%; height: auto; }
+  .caps { display: flex; justify-content: space-between; color: var(--muted); font-size: 12px; margin: 6px 2px 0; }
+  .status { display: flex; align-items: center; gap: 12px; margin-top: 12px; flex-wrap: wrap; }
+  .bar { flex: 1; min-width: 160px; height: 8px; background: var(--line); border-radius: 4px; overflow: hidden; }
+  .bar div { height: 100%; width: 0; background: var(--accent); transition: width .1s; }
+  .badge { padding: 3px 9px; border-radius: 999px; font-size: 12px; border: 1px solid var(--line); }
+  .badge.ok { color: var(--ok); border-color: var(--ok); }
+  .badge.bad { color: var(--bad); border-color: var(--bad); }
+  .badge.run { color: var(--warn); border-color: var(--warn); }
+  .now { margin-top: 10px; font-size: 13px; }
+  .now b { font-weight: 600; }
+  table { width: 100%; border-collapse: collapse; font-size: 12.5px; margin-top: 8px; }
+  th, td { text-align: left; padding: 6px 6px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--muted); font-weight: 500; }
+  .tablewrap { overflow-x: auto; }
+  h2 { font-size: 14px; margin: 18px 0 0; }
+  .ok { color: var(--ok); } .bad { color: var(--bad); }
+</style>
+</head>
+<body>
+<header>
+  <h1>VLA Studio</h1>
+  <span>Choose a LIBERO scene and an instruction, then watch the small VLA carry it out, live from the simulator.</span>
+</header>
+<main>
+  <section class="panel">
+    <label for="run">Model</label>
+    <select id="run"></select>
+
+    <label for="suite">Suite</label>
+    <select id="suite"></select>
+
+    <label for="task">Scene (each scene comes with its own task)</label>
+    <select id="task"></select>
+
+    <div class="row">
+      <div><label for="layout">Object layout (0-49)</label><input id="layout" type="number" min="0" max="49" value="0"></div>
+      <div><label for="seed">Sampling seed</label><input id="seed" type="number" value="0"></div>
+    </div>
+
+    <label for="pick">Instruction: pick one of the 40, or a paraphrase</label>
+    <select id="pick"></select>
+    <label for="instr">Instruction sent to the robot (edit freely)</label>
+    <textarea id="instr"></textarea>
+    <div class="hint"><button class="link" id="own">Use the scene's own instruction</button>
+      &nbsp;·&nbsp; <button class="link" id="blank">Blank</button></div>
+
+    <div class="row">
+      <div><label for="probe">Perturbation</label>
+        <select id="probe">
+          <option value="none">none</option>
+          <option value="camera">camera shift (m)</option>
+          <option value="light">light scale (x)</option>
+          <option value="objects">object shift (± m)</option>
+          <option value="noise">pixel noise (std)</option>
+        </select></div>
+      <div><label for="level">Level</label><input id="level" type="number" step="0.01" value="0"></div>
+    </div>
+
+    <label class="check"><input type="checkbox" id="realtime" checked> Real time (LIBERO's 20 Hz; about 15 Hz on this CPU)</label>
+
+    <div class="buttons">
+      <button id="preview">Preview scene</button>
+      <button id="go" class="primary">Run</button>
+      <button id="stop">Stop</button>
+    </div>
+    <div class="hint" id="note"></div>
+  </section>
+
+  <section>
+    <div class="view"><img id="live" src="/stream" alt="live camera views"></div>
+    <div class="caps"><span>agentview camera</span><span>wrist camera</span></div>
+    <div class="panel" style="margin-top:12px">
+      <div class="status">
+        <span class="badge" id="state">idle</span>
+        <div class="bar"><div id="prog"></div></div>
+        <span id="steps">0 / 0</span>
+      </div>
+      <div class="now" id="now"></div>
+      <div class="hint">"Scene task done" is judged by the simulator on the scene's own task, not on a typed
+        instruction. With your own text, watch the video.</div>
+    </div>
+    <h2>Runs</h2>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>time</th><th>scene</th><th>instruction sent</th><th>model</th><th>result</th><th>steps</th><th>video</th></tr></thead>
+        <tbody id="hist"></tbody>
+      </table>
+    </div>
+  </section>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const NAMES = {libero_goal: "Goal", libero_spatial: "Spatial", libero_object: "Object", libero_10: "Long"};
+const LEVELS = {none: 0, camera: 0.1, light: 0.3, objects: 0.03, noise: 0.05};
+let cfg = null, current = null;
+
+function esc(s) { return String(s).replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c])); }
+
+function fillTasks() {
+  const s = $("suite").value;
+  $("task").innerHTML = cfg.tasks[s].map((t, i) => `<option value="${i}">${i}: ${esc(t)}</option>`).join("");
+  ownInstr();
+}
+function ownInstr() {
+  $("instr").value = cfg.tasks[$("suite").value][+$("task").value];
+  $("pick").value = $("instr").value;
+}
+
+async function init() {
+  cfg = await (await fetch("/config")).json();
+  $("run").innerHTML = cfg.runs.map(r => `<option ${r === "runs/v3_224aug" ? "selected" : ""}>${r}</option>`).join("");
+  $("suite").innerHTML = Object.keys(cfg.tasks).map(s => `<option value="${s}">${NAMES[s] || s}</option>`).join("");
+  let html = "";
+  for (const [s, ts] of Object.entries(cfg.tasks))
+    html += `<optgroup label="LIBERO-${NAMES[s]}">` + ts.map(t => `<option>${esc(t)}</option>`).join("") + "</optgroup>";
+  html += `<optgroup label="Paraphrases (not seen in training)">` +
+          Object.values(cfg.paraphrases).map(t => `<option>${esc(t)}</option>`).join("") + "</optgroup>";
+  $("pick").innerHTML = html;
+  fillTasks();
+  poll();
+}
+
+function body() {
+  return JSON.stringify({run: $("run").value, suite: $("suite").value, task: +$("task").value,
+    layout: +$("layout").value, seed: +$("seed").value, instruction: $("instr").value,
+    probe: $("probe").value, level: +$("level").value, realtime: $("realtime").checked});
+}
+async function post(path) {
+  const r = await (await fetch(path, {method: "POST", headers: {"Content-Type": "application/json"}, body: body()})).json();
+  $("note").textContent = r.ok ? "" : r.msg;
+  if (r.ok && path === "/run") current = {scene: cfg.tasks[$("suite").value][+$("task").value], instr: $("instr").value};
+}
+
+async function poll() {
+  try {
+    const {status: st, history} = await (await fetch("/status")).json();
+    const b = $("state");
+    const busy = st.state === "running" || st.state === "loading";
+    b.className = "badge " + (st.state === "finished" ? (st.done ? "ok" : "bad") : busy ? "run" : "");
+    b.textContent = st.state === "finished" ? st.msg : st.state === "error" ? "error" : st.state;
+    $("prog").style.width = st.max_steps ? (100 * st.step / st.max_steps) + "%" : "0";
+    $("steps").textContent = `${st.step} / ${st.max_steps}`;
+    $("go").disabled = $("preview").disabled = busy;
+    $("stop").disabled = !busy;
+    if (st.state === "error") $("note").textContent = st.msg;
+    $("now").innerHTML = current ? `Scene task: <b>${esc(current.scene)}</b><br>Instruction sent: <b>${esc(current.instr) || "(blank)"}</b>` : "";
+    $("hist").innerHTML = history.map(h => `<tr><td>${h.time}</td>
+      <td>${NAMES[h.suite]} ${h.task}, layout ${h.layout}${h.probe !== "none" ? `<br>${h.probe} ${h.level}` : ""}</td>
+      <td>${esc(h.instruction) || "(blank)"}${h.instruction === h.scene_task ? "" : `<br><span class="hint">scene: ${esc(h.scene_task)}</span>`}</td>
+      <td>${esc(h.run.replace("runs/", ""))}</td>
+      <td class="${h.done ? "ok" : h.result === "stopped" ? "" : "bad"}">${h.result}</td><td>${h.steps}</td>
+      <td><a href="/video/${encodeURIComponent(h.video)}" target="_blank">mp4</a></td></tr>`).join("");
+  } catch (e) { $("note").textContent = "lost connection to studio.py"; }
+  setTimeout(poll, 400);
+}
+
+$("suite").onchange = fillTasks;
+$("task").onchange = ownInstr;
+$("pick").onchange = () => { $("instr").value = $("pick").value; };
+$("own").onclick = ownInstr;
+$("blank").onclick = () => { $("instr").value = ""; };
+$("probe").onchange = () => { $("level").value = LEVELS[$("probe").value]; };
+$("preview").onclick = () => post("/preview");
+$("go").onclick = () => post("/run");
+$("stop").onclick = () => fetch("/stop", {method: "POST"});
+init();
+</script>
+</body>
+</html>
