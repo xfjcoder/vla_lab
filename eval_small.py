@@ -54,7 +54,7 @@ def main():
                          "by n; the seed does not change it. Block b uses layouts b*n .. b*n + n - 1.")
     ap.add_argument("--threads", type=int, default=8)
     ap.add_argument("--out")
-    ap.add_argument("--video", help="directory: save env 0 of each task (agentview | wrist) as mp4")
+    ap.add_argument("--video", help="directory: save every episode (agentview | wrist) as mp4")
     a = ap.parse_args()
     torch.set_num_threads(a.threads)
     from lerobot.envs.configs import LiberoEnvConfig
@@ -88,7 +88,7 @@ def main():
         done = np.zeros(a.n, bool)
         succ = np.zeros(a.n, bool)
         queue, step, n_inf = [], 0, 0
-        frames = []
+        frames = [[] for _ in range(a.n)]
         while not done.all() and step < max_steps:
             if not queue:
                 o = pre(prep(obs))
@@ -104,8 +104,10 @@ def main():
                 chunk = norm.unaction(chunk)
                 queue = [chunk[:, i] for i in range(min(a.n_exec, H))]
                 n_inf += 1
-            if a.video and not done[0]:
-                frames.append(np.concatenate([np.asarray(obs[f"observation.images.{c}"][0]) for c in ("image", "image2")], 1))
+            if a.video:
+                for i in np.nonzero(~done)[0]:
+                    frames[i].append(np.concatenate([np.asarray(obs[f"observation.images.{c}"][i])
+                                                     for c in ("image", "image2")], 1))
             act = np.clip(queue.pop(0), -1.0, 1.0).astype(np.float32)
             obs, rew, term, trunc, info = env.step(act)
             ok = None
@@ -119,7 +121,9 @@ def main():
             step += 1
         k = int(succ.sum())
         if a.video:
-            save_video(f"{a.video}/{a.suite}_{tid}_{'ok' if succ[0] else 'fail'}.mp4", frames)
+            for i in range(a.n):
+                lay = a.layout_block * a.n + i
+                save_video(f"{a.video}/{a.suite}_t{tid}_l{lay}_{'ok' if succ[i] else 'fail'}.mp4", frames[i])
         results.append(dict(task_id=tid, task=text, success=k, n=a.n, steps=step, inferences=n_inf,
                             s=round(time.time() - t0, 1)))
         print(results[-1], flush=True)

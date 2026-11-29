@@ -3,6 +3,7 @@
 Vision-language-action models (VLAs) on a laptop: a Ryzen 7 7730U with 16 threads and 37 GB of RAM, no CUDA,
 plus RunPod credit for GPU work. The research done before starting is in [docs/research.md](docs/research.md),
 and which GPUs would help (GTX 1070 to H100) is in [docs/gpu.md](docs/gpu.md).
+How the small VLA of Stage 2 is built and trained (theory, structure, GIFs): [docs/small_vla.md](docs/small_vla.md).
 
 ## Plan
 
