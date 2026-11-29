@@ -1,6 +1,6 @@
 """Studio: a local web page to pick a LIBERO scene, a model (a small VLA from runs/ or SmolVLA) and an
-instruction (any of the 40 training instructions, a
-paraphrase, or your own text) and watch the small VLA carry it out, streamed live from the simulator.
+instruction (any of the 40 training instructions, a paraphrase, or your own text), and watch the policy carry
+it out, streamed live from the simulator.
 
     env -u PYTHONPATH MUJOCO_GL=egl .venv/bin/python studio.py          # then open http://127.0.0.1:7860
 
