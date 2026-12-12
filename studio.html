@@ -205,12 +205,12 @@ async function poll() {
     $("stop").disabled = !busy;
     if (st.state === "error") $("note").textContent = st.msg;
     $("now").innerHTML = current ? `Scene task: <b>${esc(current.scene)}</b><br>Instruction sent: <b>${esc(current.instr) || "(blank)"}</b>` : "";
-    $("hist").innerHTML = history.map(h => `<tr><td>${h.time}</td>
-      <td>${NAMES[h.suite]} ${h.task}, layout ${h.layout}${h.probe !== "none" ? `<br>${h.probe} ${h.level}` : ""}</td>
+    $("hist").innerHTML = history.map(h => `<tr><td>${esc(h.time)}</td>
+      <td>${esc(NAMES[h.suite])} ${esc(h.task)}, layout ${esc(h.layout)}${h.probe !== "none" ? `<br>${esc(h.probe)} ${esc(h.level)}` : ""}</td>
       <td>${esc(h.instruction) || "(blank)"}${h.instruction === h.scene_task ? "" : `<br><span class="hint">scene: ${esc(h.scene_task)}</span>`}</td>
       <td>${esc(h.run.startsWith("runs/") ? "small: " + h.run.slice(5) : "SmolVLA")}</td>
-      <td class="${h.done ? "ok" : h.result === "stopped" ? "" : "bad"}">${h.result}</td><td>${h.steps}</td>
-      <td><a href="/video/${encodeURIComponent(h.video)}" target="_blank">mp4</a></td></tr>`).join("");
+      <td class="${h.done ? "ok" : h.result === "stopped" ? "" : "bad"}">${esc(h.result)}</td><td>${esc(h.steps)}</td>
+      <td>${h.video ? `<a href="/video/${encodeURIComponent(h.video)}" target="_blank">mp4</a>` : ""}</td></tr>`).join("");
   } catch (e) { $("note").textContent = "lost connection to studio.py"; }
   setTimeout(poll, 400);
 }

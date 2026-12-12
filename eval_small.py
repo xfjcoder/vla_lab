@@ -13,6 +13,7 @@ import time
 import numpy as np
 import torch
 
+import e2e
 from scripts.cache_feats import encode_texts, image_encoder, prep as prep_img
 import probes
 from vla_small import Norm, SmallVLA
@@ -73,6 +74,8 @@ def main():
     model.eval()
     norm = Norm.from_dict(ck["norm"])
     enc = image_encoder()
+    if "encoder" in ck:                                                # trained end to end (train_e2e.py)
+        enc.load_state_dict(ck["encoder"])
     H = ck["cfg"]["H"]
     feat = ck.get("feat", dict(res=128, crop_frac=1.0))               # crop-trained models see a centre crop
     task_ids = a.tasks if a.tasks else list(range(10))
@@ -110,7 +113,7 @@ def main():
                         x = x / 255.0 if x.max() > 1.5 else x
                         if a.probe == "noise":
                             x = probes.noisy(x, a.level, gen)
-                        g.append(enc(prep_img(x, feat["res"], feat["crop_frac"])).half().float())
+                        g.append(enc(e2e.prep_sim(x, feat["crop_frac"]) if "encoder" in ck else prep_img(x, feat["res"], feat["crop_frac"])).half().float())
                     img = torch.stack(g, 1)
                     s = torch.from_numpy(norm.state(o["observation.state"].numpy()).astype(np.float32))
                     chunk = model.sample(img, s, txt, steps=a.steps, generator=gen).numpy()

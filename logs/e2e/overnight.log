@@ -1,0 +1,20 @@
+e2e_frozen libero_object exit 0
+e2e_frozen libero_goal exit 0
+e2e_nocrop libero_object exit 0
+e2e_nocrop libero_goal exit 0
+e2e_20k libero_object exit 0
+e2e_20k libero_goal exit 0
+e2e_s1 libero_object exit 0
+e2e_s1 libero_goal exit 0
+finished
+e2e_enclr1 libero_object exit 0
+e2e_enclr1 libero_goal exit 0
+e2e_crop80 libero_object exit 0
+e2e_crop80 libero_goal exit 0
+finished2
+e2e_128 libero_goal exit 0
+e2e_20k libero_spatial exit 0
+e2e_20k libero_10 exit 0
+e2e_enclr1 libero_spatial exit 0
+e2e_enclr1 libero_10 exit 0
+finished3

@@ -194,8 +194,19 @@ env -u PYTHONPATH .venv/bin/python scripts/cache_feats.py --res 224 --out data/f
 env -u PYTHONPATH .venv/bin/python train.py --feats data/feats224 --out runs/my_model --steps 7000 --aug
 ```
 
-Then evaluate `runs/my_model` as in section 1. On this machine `data/feats224` already exists, so you can go
-straight to step 2.
+Then evaluate `runs/my_model` as in section 1. `data/feats224` is no longer on this machine (only the 128 px
+`data/feats` is), so step 1 has to be rerun first.
+
+**Better, with a GPU: train the image encoder too** ([end_to_end.md](end_to_end.md)). It needs no feature
+cache, only 26.9 GB of 128 px frames, and took 83.5-91.5% average success against 56% above:
+
+```bash
+python scripts/prep_frames.py --out data/frames128.npy      # once, about 8 min on a GTX 1070
+python train_e2e.py --enc-lr 1.0 --steps 12000 --out runs/my_e2e_model     # about 68 min on a GTX 1070
+```
+
+Copy `runs/my_e2e_model` to the machine with LeRobot and LIBERO and evaluate it as in section 1; `studio.py`
+lists it too.
 
 ## 6. Turn videos into GIFs
 

@@ -3,6 +3,7 @@
     env -u PYTHONPATH .venv/bin/python scripts/make_figs.py curves     # media/train_curves.png
     env -u PYTHONPATH .venv/bin/python scripts/make_figs.py flow       # media_full/flow.gif (+ media/ copy)
     env -u PYTHONPATH .venv/bin/python scripts/make_figs.py rollouts   # media_full/rollouts/*.mp4 -> media/*.gif
+    env -u PYTHONPATH .venv/bin/python scripts/make_figs.py e2e        # media_full/rollouts/e2e12k -> media/e2e_*.gif
 """
 import glob
 import json
@@ -182,6 +183,33 @@ PICKS = {
 }
 
 
+E2E = "media_full/rollouts/e2e12k"                                      # eval_small.py --video, runs/e2e_enclr1_12k
+E2E_PICKS = {
+    "e2e_spatial": ([f"{E2E}/spatial/libero_spatial_t6_l0_ok.mp4"],
+                    ["Spatial: bowl next to the cookie box -> plate (ok)"], 2),
+    "e2e_object": ([f"{E2E}/object/libero_object_t9_l1_ok.mp4"],
+                   ["Object: orange juice -> basket (ok)"], 2),
+    "e2e_long": ([f"{E2E}/10/libero_10_t2_l0_ok.mp4"],
+                 ["Long: turn on stove, moka pot on it (ok)"], 3),
+    "e2e_probe_objects": ([f"{E2E}/goal/libero_goal_t6_l0_ok.mp4", f"{E2E}/probe_objects/libero_goal_t6_l0_fail.mp4"],
+                          ["Goal: cream cheese -> bowl (ok)", "same task and layout, objects moved up to 6 cm (fails)"], 4),
+    "e2e_probe_camera": ([f"{E2E}/spatial/libero_spatial_t5_l0_ok.mp4", f"{E2E}/probe_camera/libero_spatial_t5_l0_fail.mp4"],
+                         ["Spatial: bowl on the ramekin -> plate (ok)", "same task and layout, camera moved 20 cm (bowl set on the plate's rim)"], 4),
+    "e2e_instruction": ([f"{E2E}/goal/libero_goal_t1_l0_ok.mp4", f"{E2E}/instr_stove/libero_goal_t1_l0_fail.mp4"],
+                        ["scene task, instruction: 'put the bowl on the stove' (ok)",
+                         "same scene, typed instruction: 'turn on the stove'"], 4),
+    "e2e_fail_long": ([f"{E2E}/10/libero_10_t3_l2_fail.mp4"],
+                      ["Long: bowl in drawer, close it (bowl in, drawer left open)"], 6),
+}
+
+
+def e2e():
+    """Clips of the end-to-end model (runs/e2e_enclr1_12k), see docs/end_to_end.md."""
+    for name, (srcs, labels, stride) in E2E_PICKS.items():
+        to_gif(srcs, labels, f"media/{name}.gif", stride=stride)
+        print(name, os.path.getsize(f"media/{name}.gif") // 1024, "KB")
+
+
 def studio():
     """The same scene and typed instruction for both models, recorded with studio.py."""
     to_gif([f"media_full/studio/140504_libero_goal_t1_l0_fail.mp4", f"media_full/studio/140631_libero_goal_t1_l0_fail.mp4"],
@@ -197,4 +225,4 @@ def rollouts():
 
 
 if __name__ == "__main__":
-    {"curves": curves, "flow": flow, "rollouts": rollouts, "studio": studio}[sys.argv[1]]()
+    {"curves": curves, "flow": flow, "rollouts": rollouts, "studio": studio, "e2e": e2e}[sys.argv[1]]()

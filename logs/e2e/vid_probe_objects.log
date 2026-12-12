@@ -1,0 +1,39 @@
+[robosuite WARNING] No private macro file found! (__init__.py:7)
+WARNING:robosuite_logs:No private macro file found!
+[robosuite WARNING] It is recommended to use a private macro file (__init__.py:8)
+WARNING:robosuite_logs:It is recommended to use a private macro file
+[robosuite WARNING] To setup, run: python /home/cstu/robo/vla_lab/.venv/lib/python3.12/site-packages/robosuite/scripts/setup_macros.py (__init__.py:9)
+WARNING:robosuite_logs:To setup, run: python /home/cstu/robo/vla_lab/.venv/lib/python3.12/site-packages/robosuite/scripts/setup_macros.py
+[info] using task orders [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+[info] using task orders [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+[info] using task orders [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+[info] using task orders [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+[info] using task orders [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+[info] using task orders [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+[info] using task orders [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+[info] using task orders [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+[info] using task orders [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+[info] using task orders [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+Local assets not found. Downloading from HuggingFace Hub...
+Assets already downloaded at /home/cstu/.cache/libero/assets
+Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 2993.52it/s]
+{'task_id': 0, 'task': 'open the middle drawer of the cabinet', 'used': 'open the middle drawer of the cabinet', 'success': 5, 'n': 5, 'steps': 131, 'inferences': 27, 's': 163.3}
+Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 2001.61it/s]
+{'task_id': 1, 'task': 'put the bowl on the stove', 'used': 'put the bowl on the stove', 'success': 4, 'n': 5, 'steps': 290, 'inferences': 58, 's': 164.4}
+Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 7960.00it/s]
+{'task_id': 2, 'task': 'put the wine bottle on top of the cabinet', 'used': 'put the wine bottle on top of the cabinet', 'success': 4, 'n': 5, 'steps': 290, 'inferences': 58, 's': 97.6}
+Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 2926.80it/s]
+{'task_id': 3, 'task': 'open the top drawer and put the bowl inside', 'used': 'open the top drawer and put the bowl inside', 'success': 1, 'n': 5, 'steps': 290, 'inferences': 58, 's': 238.0}
+Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 2269.75it/s]
+{'task_id': 4, 'task': 'put the bowl on top of the cabinet', 'used': 'put the bowl on top of the cabinet', 'success': 3, 'n': 5, 'steps': 290, 'inferences': 58, 's': 222.3}
+Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 2183.57it/s]
+{'task_id': 5, 'task': 'push the plate to the front of the stove', 'used': 'push the plate to the front of the stove', 'success': 2, 'n': 5, 'steps': 290, 'inferences': 58, 's': 210.5}
+Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 2795.06it/s]
+{'task_id': 6, 'task': 'put the cream cheese in the bowl', 'used': 'put the cream cheese in the bowl', 'success': 0, 'n': 5, 'steps': 290, 'inferences': 58, 's': 133.4}
+Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 6066.50it/s]
+{'task_id': 7, 'task': 'turn on the stove', 'used': 'turn on the stove', 'success': 5, 'n': 5, 'steps': 90, 'inferences': 18, 's': 54.2}
+Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 3342.59it/s]
+{'task_id': 8, 'task': 'put the bowl on the plate', 'used': 'put the bowl on the plate', 'success': 4, 'n': 5, 'steps': 290, 'inferences': 58, 's': 77.5}
+Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 3231.48it/s]
+{'task_id': 9, 'task': 'put the wine bottle on the rack', 'used': 'put the wine bottle on the rack', 'success': 3, 'n': 5, 'steps': 290, 'inferences': 58, 's': 105.0}
+{'run': 'runs/e2e_enclr1_12k', 'suite': 'libero_goal', 'success': 31, 'n': 50, 'pc': 62.0, 'ci95': [np.float64(48.2), np.float64(74.1)], 'n_exec': 5, 'layout_block': 0, 'probe': 'objects', 'level': 0.06, 'min': 24.8}

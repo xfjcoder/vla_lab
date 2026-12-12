@@ -1,0 +1,8 @@
+object exit 0
+goal exit 0
+spatial exit 0
+10 exit 0
+probe_objects exit 0
+probe_camera exit 0
+instr_stove exit 0
+finished

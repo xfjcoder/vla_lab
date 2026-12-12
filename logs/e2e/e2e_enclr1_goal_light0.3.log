@@ -1,0 +1,57 @@
+[robosuite WARNING] No private macro file found! (__init__.py:7)
+WARNING:robosuite_logs:No private macro file found!
+[robosuite WARNING] It is recommended to use a private macro file (__init__.py:8)
+WARNING:robosuite_logs:It is recommended to use a private macro file
+[robosuite WARNING] To setup, run: python /home/cstu/robo/vla_lab/.venv/lib/python3.12/site-packages/robosuite/scripts/setup_macros.py (__init__.py:9)
+WARNING:robosuite_logs:To setup, run: python /home/cstu/robo/vla_lab/.venv/lib/python3.12/site-packages/robosuite/scripts/setup_macros.py
+[info] using task orders [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+[info] using task orders [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+[info] using task orders [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+[info] using task orders [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+[info] using task orders [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+[info] using task orders [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+[info] using task orders [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+[info] using task orders [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+[info] using task orders [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+[info] using task orders [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+Local assets not found. Downloading from HuggingFace Hub...
+Assets already downloaded at /home/cstu/.cache/libero/assets
+Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 8403.13it/s]
+{'task_id': 0, 'task': 'open the middle drawer of the cabinet', 'used': 'open the middle drawer of the cabinet', 'success': 4, 'n': 5, 'steps': 299, 'inferences': 60, 's': 38.8}
+Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 8559.46it/s]
+{'task_id': 1, 'task': 'put the bowl on the stove', 'used': 'put the bowl on the stove', 'success': 5, 'n': 5, 'steps': 109, 'inferences': 22, 's': 26.4}
+Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 9040.20it/s]
+{'task_id': 2, 'task': 'put the wine bottle on top of the cabinet', 'used': 'put the wine bottle on top of the cabinet', 'success': 4, 'n': 5, 'steps': 299, 'inferences': 60, 's': 34.8}
+Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 8235.57it/s]
+{'task_id': 3, 'task': 'open the top drawer and put the bowl inside', 'used': 'open the top drawer and put the bowl inside', 'success': 3, 'n': 5, 'steps': 299, 'inferences': 60, 's': 47.2}
+Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 8371.05it/s]
+{'task_id': 4, 'task': 'put the bowl on top of the cabinet', 'used': 'put the bowl on top of the cabinet', 'success': 4, 'n': 5, 'steps': 299, 'inferences': 60, 's': 35.1}
+Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 9007.03it/s]
+{'task_id': 5, 'task': 'push the plate to the front of the stove', 'used': 'push the plate to the front of the stove', 'success': 5, 'n': 5, 'steps': 135, 'inferences': 27, 's': 30.9}
+Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 8431.34it/s]
+{'task_id': 6, 'task': 'put the cream cheese in the bowl', 'used': 'put the cream cheese in the bowl', 'success': 5, 'n': 5, 'steps': 143, 'inferences': 29, 's': 29.9}
+Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 8852.01it/s]
+{'task_id': 7, 'task': 'turn on the stove', 'used': 'turn on the stove', 'success': 5, 'n': 5, 'steps': 92, 'inferences': 19, 's': 23.7}
+Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 8822.54it/s]
+{'task_id': 8, 'task': 'put the bowl on the plate', 'used': 'put the bowl on the plate', 'success': 5, 'n': 5, 'steps': 82, 'inferences': 17, 's': 24.7}
+Could not reach the Hub ([Errno -3] Temporary failure in name resolution). Using cached commit hash for 'sentence-transformers/all-MiniLM-L6-v2'.
+WARNING:huggingface_hub.hf_api:Could not reach the Hub ([Errno -3] Temporary failure in name resolution). Using cached commit hash for 'sentence-transformers/all-MiniLM-L6-v2'.
+'[Errno -3] Temporary failure in name resolution' thrown while requesting GET https://huggingface.co/api/models/sentence-transformers/all-MiniLM-L6-v2/tree/main/additional_chat_templates
+WARNING:huggingface_hub.utils._http:'[Errno -3] Temporary failure in name resolution' thrown while requesting GET https://huggingface.co/api/models/sentence-transformers/all-MiniLM-L6-v2/tree/main/additional_chat_templates
+Retrying in 1s [Retry 1/5].
+WARNING:huggingface_hub.utils._http:Retrying in 1s [Retry 1/5].
+'[Errno -3] Temporary failure in name resolution' thrown while requesting GET https://huggingface.co/api/models/sentence-transformers/all-MiniLM-L6-v2/tree/main/additional_chat_templates
+WARNING:huggingface_hub.utils._http:'[Errno -3] Temporary failure in name resolution' thrown while requesting GET https://huggingface.co/api/models/sentence-transformers/all-MiniLM-L6-v2/tree/main/additional_chat_templates
+Retrying in 2s [Retry 2/5].
+WARNING:huggingface_hub.utils._http:Retrying in 2s [Retry 2/5].
+'[Errno -3] Temporary failure in name resolution' thrown while requesting GET https://huggingface.co/api/models/sentence-transformers/all-MiniLM-L6-v2/tree/main/additional_chat_templates
+WARNING:huggingface_hub.utils._http:'[Errno -3] Temporary failure in name resolution' thrown while requesting GET https://huggingface.co/api/models/sentence-transformers/all-MiniLM-L6-v2/tree/main/additional_chat_templates
+Retrying in 4s [Retry 3/5].
+WARNING:huggingface_hub.utils._http:Retrying in 4s [Retry 3/5].
+'[Errno -3] Temporary failure in name resolution' thrown while requesting GET https://huggingface.co/api/models/sentence-transformers/all-MiniLM-L6-v2/tree/main/additional_chat_templates
+WARNING:huggingface_hub.utils._http:'[Errno -3] Temporary failure in name resolution' thrown while requesting GET https://huggingface.co/api/models/sentence-transformers/all-MiniLM-L6-v2/tree/main/additional_chat_templates
+Retrying in 8s [Retry 4/5].
+WARNING:huggingface_hub.utils._http:Retrying in 8s [Retry 4/5].
+Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 8158.43it/s]
+{'task_id': 9, 'task': 'put the wine bottle on the rack', 'used': 'put the wine bottle on the rack', 'success': 4, 'n': 5, 'steps': 299, 'inferences': 60, 's': 55.1}
+{'run': 'runs/e2e_enclr1', 'suite': 'libero_goal', 'success': 44, 'n': 50, 'pc': 88.0, 'ci95': [np.float64(76.2), np.float64(94.4)], 'n_exec': 5, 'layout_block': 0, 'probe': 'light', 'level': 0.3, 'min': 6.0}

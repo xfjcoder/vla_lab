@@ -45,6 +45,19 @@ stated requirements. None were benchmarked here. Speed ratios are rough training
   an A100.
 - No 3B+ models.
 
+**Measured on a GTX 1070** (Stage 2d, [end_to_end.md](end_to_end.md)):
+- Head-only training on the cached 128 px features: 500 steps in 0.5 min on the 1070, against 7.9 min for the
+  laptop CPU's first 500 steps of the same run (about 16x).
+- With the ResNet-18 trained end to end (128 px frames, batch 128, fp32) it runs at about 3 steps per second: 7k
+  steps in 40 min. The cached 224 px feature run of Stage 2 took 4.4 h on the laptop for the same number of
+  steps, a different workload (frozen encoder, larger images).
+- Pascal works with torch 2.14.1+cu126 although its arch list has no `sm_61`. A ResNet-18 forward over 32 images
+  at 224 px takes 27 ms.
+- Not tried: the feature-caching speed-up listed above (`scripts/cache_feats.py` has no GPU path), SmolVLA
+  inference and fine-tuning on the card.
+- The machine's CPU (i7-7700, 4 cores) is slower than the laptop's, so simulation stays on the laptop.
+- An automatic driver update broke CUDA until a reboot (user-space 580.196 against kernel module 580.159).
+
 **RTX 4090 (24 GB).**
 - Everything above, much faster.
 - SmolVLA, every weight fine-tuned: fits, about a day at paper scale.

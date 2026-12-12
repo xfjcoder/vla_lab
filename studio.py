@@ -22,12 +22,14 @@ from PIL import Image, ImageDraw
 
 import probes
 from eval_small import save_video
+import e2e
 from scripts.cache_feats import encode_texts, image_encoder, prep as prep_img
 from vla_small import Norm, SmallVLA
 
 SUITES = ["libero_goal", "libero_spatial", "libero_object", "libero_10"]
 CAMS = ("observation.images.image", "observation.images.image2")
 HERE = os.path.dirname(os.path.abspath(__file__))
+MAX_LEVEL = dict(none=1e9, camera=0.5, light=5.0, objects=0.2, noise=0.5)      # accepted perturbation levels
 
 
 SMOLVLA = "lerobot/smolvla_libero"
@@ -60,7 +62,11 @@ class Policy:
         self.norm = Norm.from_dict(ck["norm"])
         self.H, self.n_exec = ck["cfg"]["H"], n_exec
         self.feat = ck.get("feat", dict(res=128, crop_frac=1.0))
+        self.e2e = "encoder" in ck
         self.enc = enc
+        if self.e2e:                                                     # trained end to end: its own encoder
+            self.enc = image_encoder()
+            self.enc.load_state_dict(ck["encoder"])
         self.pre, _ = env_cfg.get_env_processors()
 
     def start(self, instruction, gen, probe, level):
@@ -75,7 +81,7 @@ class Policy:
                 for cam in CAMS:
                     x = o[cam].float()
                     x = x / 255.0 if x.max() > 1.5 else x
-                    g.append(self.enc(prep_img(x, self.feat["res"], self.feat["crop_frac"])).half().float())
+                    g.append(self.enc(e2e.prep_sim(x, self.feat["crop_frac"]) if self.e2e else prep_img(x, self.feat["res"], self.feat["crop_frac"])).half().float())
                 s = torch.from_numpy(self.norm.state(o["observation.state"].numpy()).astype(np.float32))
                 c = self.norm.unaction(self.model.sample(torch.stack(g, 1), s, self.txt, generator=self.gen).numpy())[0]
             self.queue = [c[i] for i in range(min(self.n_exec, self.H))]
@@ -120,13 +126,17 @@ class SmolVLAPolicy:
 
 
 class Studio:
-    def __init__(self, threads):
+    def __init__(self, threads, runs=None, smolvla=True, keep_videos=0):
         torch.set_num_threads(threads)
         from libero.libero import benchmark
         b = benchmark.get_benchmark_dict()
         self.tasks = {s: [b[s]().get_task(i).language for i in range(10)] for s in SUITES}
         self.runs = sorted(os.path.dirname(p)[len(HERE) + 1:] for p in glob.glob(f"{HERE}/runs/*/model.pt"))
-        self.runs.append(SMOLVLA)
+        if runs:                                                         # e.g. a public deployment
+            self.runs = [r for r in self.runs if r[len("runs/"):] in runs]
+        if smolvla:
+            self.runs.append(SMOLVLA)
+        self.keep_videos = keep_videos                                   # 0 keeps every video
         self.enc = image_encoder()
         self.policies, self.env, self.env_key = {}, None, None
         self.cond = threading.Condition()
@@ -223,7 +233,26 @@ class Studio:
         self.history.insert(0, dict(time=time.strftime("%H:%M:%S"), suite=suite, task=tid, layout=layout,
                                     scene_task=scene_task, instruction=instr, run=req["run"], probe=probe,
                                     level=level, steps=step, done=ok, result=res, video=name))
+        if self.keep_videos:
+            for h in self.history[self.keep_videos:]:
+                if h["video"] and os.path.exists(p := f"{HERE}/media_full/studio/{h['video']}"):
+                    os.remove(p)
+                h["video"] = None
+            self.history = self.history[:30]
         self.publish(state="finished", done=ok, msg=res, video=name)
+
+    def check(self, req):
+        """Only accept requests the page can make (the studio may be public)."""
+        try:
+            req["task"], req["layout"], req["seed"] = int(req["task"]), int(req["layout"]), int(req.get("seed", 0))
+            req["level"], req["probe"] = float(req.get("level", 0)), req.get("probe", "none")
+            ok = (req["suite"] in self.tasks and 0 <= req["task"] < 10 and 0 <= req["layout"] < 50
+                  and 0 <= req["level"] <= MAX_LEVEL[req["probe"]]
+                  and isinstance(req["instruction"], str) and len(req["instruction"]) <= 300
+                  and req.get("run") in self.runs)
+        except (KeyError, TypeError, ValueError, AttributeError):
+            ok = False
+        return ok
 
     def start(self, req, act):
         if self.worker is not None and self.worker.is_alive():
@@ -290,8 +319,15 @@ def handler(st):
                 self.send(b"not found", "text/plain", 404)
 
         def do_POST(self):
-            req = json.loads(self.rfile.read(int(self.headers.get("Content-Length", 0))) or b"{}")
+            n = int(self.headers.get("Content-Length", 0))
+            try:
+                req = json.loads(self.rfile.read(n) if 0 < n < 10000 else b"{}")
+            except ValueError:
+                req = {}
             if self.path in ("/run", "/preview"):
+                if not isinstance(req, dict) or not st.check(req):
+                    self.send(b'{"ok": false, "msg": "invalid request"}')
+                    return
                 ok = st.start(req, act=self.path == "/run")
                 self.send(json.dumps(dict(ok=ok, msg="" if ok else "an episode is still running")).encode())
             elif self.path == "/stop":
@@ -307,8 +343,11 @@ def main():
     ap.add_argument("--port", type=int, default=7860)
     ap.add_argument("--host", default="127.0.0.1", help="0.0.0.0 to serve other machines (e.g. a container)")
     ap.add_argument("--threads", type=int, default=8)
+    ap.add_argument("--runs", nargs="*", help="offer only these runs/ models, e.g. v3_224aug (default: all)")
+    ap.add_argument("--no-smolvla", action="store_true", help="don't offer SmolVLA (too slow on small hosts)")
+    ap.add_argument("--keep-videos", type=int, default=0, help="keep only the last N videos (0: all)")
     a = ap.parse_args()
-    st = Studio(a.threads)
+    st = Studio(a.threads, a.runs, not a.no_smolvla, a.keep_videos)
     srv = ThreadingHTTPServer((a.host, a.port), handler(st))
     srv.daemon_threads = True
     print(f"studio: open http://127.0.0.1:{a.port}  (Ctrl+C to quit)", flush=True)

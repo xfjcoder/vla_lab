@@ -1,9 +1,12 @@
 # vla_lab
 
-Vision-language-action models (VLAs) on a laptop: a Ryzen 7 7730U with 16 threads and 37 GB of RAM, no CUDA,
-plus RunPod credit for GPU work. The research done before starting is in [docs/research.md](docs/research.md),
+Vision-language-action models (VLAs) on a laptop: a Ryzen 7 7730U with 16 threads and 37 GB of RAM, no CUDA.
+From Stage 2d on, a desktop with a GTX 1070 (8 GB), reached over SSH, does the GPU work; RunPod credit is for
+anything larger. The research done before starting is in [docs/research.md](docs/research.md),
 and which GPUs would help (GTX 1070 to H100) is in [docs/gpu.md](docs/gpu.md).
 How the small VLA of Stage 2 is built and trained (theory, structure, GIFs): [docs/small_vla.md](docs/small_vla.md).
+Training its image encoder end to end on the GTX 1070 (56% to 83.5-91.5% average success, with videos and
+probes): [docs/end_to_end.md](docs/end_to_end.md).
 To run the models yourself (watch episodes, type your own instructions, perturb the scene, train):
 [docs/try_it.md](docs/try_it.md).
 
@@ -243,7 +246,44 @@ instruction embedding blanked during training and evaluation. Layouts 0-4.
 - Resolution mattered: 128 to 224 px took LIBERO-Object from 32% to 53%, the one change shown to work.
 - Cached-crop augmentation did not show a significant gain.
 - The model uses language: blanking the instruction drops Goal from 66% to 10%.
-- Next steps need a trainable encoder, so a GPU.
+- Next steps need a trainable encoder, so a GPU: done in Stage 2d, below.
+
+### Stage 2d: the image encoder trained end to end, on a GTX 1070
+
+Details, all runs, videos and caveats: [docs/end_to_end.md](docs/end_to_end.md).
+
+The Stage 2 model trained only the action head on frozen ResNet-18 features. Here the ResNet-18 is fine-tuned
+together with the head, on 128 px frames with a fresh random crop (90% of the side) for every image at every
+step (`scripts/prep_frames.py`, `train_e2e.py`, `e2e.py`). The model, loss and schedule are otherwise the
+same. On the GTX 1070 (fp32) a 7k-step run takes about 40 min (the cached 224 px feature run took 4.4 h on
+the laptop's CPU; head-only training on the same 128 px features was about 16x faster on the 1070).
+
+![results](media/e2e_results.png)
+
+**Result: 56% to 83.5-91.5% average over the four suites, and the encoder is the cause.**
+- **Best run** (12k steps, encoder learning rate equal to the head's): 183/200 = 91.5% [87, 95]. Object 98%,
+  Goal 98%, Spatial 90%, Long 80%. SmolVLA reaches 64% under the same CPU evaluation (reduced run) and 87.3%
+  in its paper.
+- **The encoder is what matters.** Same pipeline with the encoder frozen: Object 40%, against 78-98% in every run
+  with it trained.
+- **Run-to-run spread is about 2.5 points** (86.0% and 83.5% for two seeds of one 7k config). Differences of
+  about 5 points between single runs are not meaningful; longer runs (12k, 20k) are a few points better.
+- **New layouts, same result.** `e2e_20k` on 20 further layouts per task (800 episodes): 88.1% [86, 90],
+  against 89.5% on layouts 0-4.
+- **Robustness.** Light and pixel noise (std 0.1) no longer matter (the earlier model fell from 56% to 30%
+  at noise 0.1; this one 90% to 88%). A 20 cm camera shift costs about 20 points. **Moving objects by 6 cm
+  is the weakness: 48%.**
+- **Augmenting with light and noise did not help** (79.5% average), and validation loss did not predict
+  success.
+
+![probes](media/e2e_probes.png)
+
+Clips of the 12k run (more in [docs/end_to_end.md](docs/end_to_end.md#7-videos)). Left to right: a Long task it
+solves; a Goal task that it solves unperturbed (top) and not with objects moved 6 cm (bottom), where the arm
+hovers over the bowl region and the cream cheese stays on the table; and a scene given a different typed
+instruction, "turn on the stove", which it carries out.
+
+![Long](media/e2e_long.gif) ![objects moved](media/e2e_probe_objects.gif) ![typed instruction](media/e2e_instruction.gif)
 
 ### Stage 3: GPU work on RunPod
 
@@ -252,4 +292,5 @@ Fine-tuning a real VLA (SmolVLA or π0.5) for one of the following:
 - a task of our own;
 - RL fine-tuning in simulation (as SimpleVLA-RL).
 
-The scope is decided after Stages 1-2.
+The scope is decided after Stages 1-2. Stage 2d suggests the first target: object positions (48% at +-6 cm),
+which light and noise augmentation did not touch.

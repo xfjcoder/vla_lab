@@ -71,6 +71,7 @@ def main():
     ap.add_argument("--ram-gb", type=float, default=12.0, help="load image features into RAM below this size")
     ap.add_argument("--threads", type=int, default=8)
     ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--device", default="cpu", help="cpu or cuda")
     a = ap.parse_args()
     torch.set_num_threads(a.threads)
     torch.manual_seed(a.seed)
@@ -89,7 +90,9 @@ def main():
     tr, va = np.nonzero(~is_val)[0], np.nonzero(is_val)[0]
     cfg = dict(d=a.d, layers=a.layers, enc_layers=a.enc_layers, H=a.H, use_text=not a.no_text, n_tok=meta["grid"] ** 2)
     feat = dict(res=meta["res"], crop_frac=meta["crop_frac"] if a.aug else 1.0)
-    model = SmallVLA(**cfg)
+    dev = torch.device(a.device)
+    model = SmallVLA(**cfg).to(dev)
+    to = lambda xs: [x.to(dev, non_blocking=True) for x in xs]
     print(f"params {sum(p.numel() for p in model.parameters()) / 1e6:.1f}M, train {len(tr)} val {len(va)} rows", flush=True)
     opt = torch.optim.AdamW(model.parameters(), lr=a.lr, weight_decay=1e-4)
     sched = torch.optim.lr_scheduler.LambdaLR(
@@ -99,7 +102,7 @@ def main():
     t0 = time.time()
     for step in range(1, a.steps + 1):
         model.train()
-        loss = model.loss(*batch(D, rng.choice(tr, a.bs), a.H, norm, imgs, rng))
+        loss = model.loss(*to(batch(D, rng.choice(tr, a.bs), a.H, norm, imgs, rng)))
         opt.zero_grad()
         loss.backward()
         torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
@@ -109,12 +112,12 @@ def main():
             model.eval()
             with torch.no_grad():
                 torch.manual_seed(1)
-                vl = np.mean([model.loss(*batch(D, va_fix[i:i + 256], a.H, norm, imgs, np.random.default_rng(1))).item()
+                vl = np.mean([model.loss(*to(batch(D, va_fix[i:i + 256], a.H, norm, imgs, np.random.default_rng(1)))).item()
                               for i in range(0, len(va_fix), 256)])
             log.append(dict(step=step, loss=round(loss.item(), 4), val=round(float(vl), 4),
                             min=round((time.time() - t0) / 60, 1)))
             print(log[-1], flush=True)
-            torch.save(dict(model=model.state_dict(), cfg=cfg, feat=feat, norm=norm.state_dict(), step=step), f"{a.out}/model.pt")
+            torch.save(dict(model={k: v.cpu() for k, v in model.state_dict().items()}, cfg=cfg, feat=feat, norm=norm.state_dict(), step=step), f"{a.out}/model.pt")
             json.dump(dict(args=vars(a), log=log), open(f"{a.out}/log.json", "w"))
 
 
