@@ -99,6 +99,9 @@ suite (50 episodes per suite, 200 for the average). "lr" is the encoder's learni
 | `e2e_aug` | 7k | 1.0 | 0.9 | light + noise aug. | 39.1 | 0.350 | 45 | 38 | 44 | 32 | 159/200 = 79.5% |
 | `e2e_20k` | 20k | 0.3 | 0.9 | | 113.2 | 0.399 | 45 | 48 | 46 | 40 | 179/200 = 89.5% |
 | `e2e_enclr1_12k` | 12k | 1.0 | 0.9 | | 67.7 | 0.362 | 49 | 49 | 45 | 40 | **183/200 = 91.5%** |
+| `e2e_12k_s1` | 12k | 1.0 | 0.9 | seed 1 | 66.7 | 0.380 | 48 | 47 | 42 | 42 | 179/200 = 89.5% |
+| `e2e_12k_s2` | 12k | 1.0 | 0.9 | seed 2 | 67.5 | 0.373 | 47 | 45 | 43 | 43 | 178/200 = 89.0% |
+| `e2e_12k_crop70` | 12k | 1.0 | 0.7 | | 67.4 | 0.339 | 48 | 45 | 40 | 38 | 171/200 = 85.5% |
 
 Cells are successes out of 50. A blank cell was not evaluated: the first five runs are single-factor
 tests that were run on Object and Goal only. The 95% interval of a four-suite average is about +-4.5 points
@@ -122,8 +125,13 @@ and SmolVLA 64% in the reduced CPU evaluation of Stage 1b (3 episodes per task).
   44/50 and 44/50 on Object and 41/50 and 44/50 on Goal. Only one repeat exists per config, so this is a rough
   guide to the noise, not a measurement of it. Differences of about 5 points between single runs should not be
   read.
-- **Longer training helps a little.** 12k steps at x1 scores 91.5%, against 86.0% and 83.5% for two 7k runs at
-  x1; 20k steps at x0.3 scores 89.5%. The gaps are above the seed spread but inside the intervals.
+- **Longer training helps a little.** Three seeds of 12k steps at x1 score 91.5%, 89.5% and 89.0% (mean 90.0%),
+  against 86.0% and 83.5% for two 7k runs at x1; 20k steps at x0.3 scores 89.5%. The 12k seeds span 2.5 points, as
+  the 7k pair did. 91.5% is the best of three, so 89-91.5% is the fair statement for this config. The gap to 7k
+  is above the seed spread but inside the intervals.
+- **Narrower crop: no gain.** At 12k steps a crop of 0.7 scores 85.5% (171/200), below the three 0.9 seeds
+  (89.0-91.5%), with Spatial and Long lowest (40 and 38). One run, so it is at most a hint that 0.7 is worse; it
+  is clearly not better, and with 0.8 (section above) the crop size is not a lever.
 - **Encoder learning rate.** On Object and Goal, the only suites run for both, x1 gave 48 + 43 and 44 + 46 (two
   seeds) and x0.3 gave 44 + 41 and 44 + 44 out of 100: no clear difference.
 - **Crops.** Without a crop, Object is 78% (39/50), with it 88% (44/50); Goal is 90% without and 82-88% with. A
@@ -148,10 +156,23 @@ parallel environment i to LIBERO's initial state i). `e2e_20k` was therefore run
 | Long | 40/50 = 80% | 157/200 = 78% | 72-84 |
 | **all four** | **179/200 = 89.5%** | **705/800 = 88.1%** | **86-90** |
 
-The result holds on layouts it was not scored on before. One thing could not be checked: the demonstrations
-come from LIBERO's own initial states, so some of layouts 5-24 may coincide with training starts. Checking
-would mean comparing the simulator's reset states with the first frames of the dataset's episodes. "New" here
-means new to the evaluation, not necessarily unseen in training. Only `e2e_20k` was run on these layouts.
+The result holds on layouts it was not scored on before. Only `e2e_20k` was run on these layouts.
+
+**Overlap with training starts.** The demonstrations come from LIBERO's own initial states, so layouts 5-24 could
+coincide with training starts. Checked by comparing the 128 px agentview first frame of each of the 1,693
+demonstrations with simulator renders of layouts 0-24 of the same task (mean absolute pixel difference;
+`scripts/e2e_runs/layout_render.py`, `layout_overlap.py`, output in `logs/e2e/layout_overlap.log`):
+
+| | median distance to the nearest demo |
+|---|---|
+| a demo to its nearest *other* demo (reference) | 3.90 (10th percentile 2.32) |
+| layouts 0-4 | 5.71 (smallest 3.98) |
+| layouts 5-24 | 5.65 (smallest 3.47) |
+
+No layout comes as close to a demo as the closest 10% of demo pairs do, and layouts 5-24 are no nearer the
+training demos than layouts 0-4. So the evaluation layouts are not copies of training starts. This is an image
+distance, not a comparison of simulator states, so it rules out near-identical starts but not small
+object offsets.
 
 ## 6. Robustness probes
 
@@ -243,11 +264,11 @@ to it.
 
 ## 8. Caveats
 
-- **One seed per configuration, almost everywhere.** The only repeats are `e2e_s1` (against `e2e_128`) and
-  `e2e_enclr1_s1` (against `e2e_enclr1`). Differences of about 5 points between single runs are inside the noise
+- **One seed per configuration, almost everywhere.** The only repeats are `e2e_s1` (against `e2e_128`),
+  `e2e_enclr1_s1` (against `e2e_enclr1`) and the two extra 12k seeds. Differences of about 5 points between single runs are inside the noise
   of the evaluation and of training.
 - **Layouts.** Layouts 0-4 for everything except section 5, and section 5 is `e2e_20k` only.
-- **"New layouts" may overlap training starts** (section 5).
+- **Layout overlap** was checked by image distance only (section 5), not by simulator state.
 - **128 px only.** The frozen-feature results that this is compared with include 224 px runs; the 128 px frozen run
   is the like-for-like control. 224 px end to end was not tried (82 GB of frames).
 - **The SmolVLA figure is not like-for-like**: 3 episodes per task on layouts 0-2, from Stage 1b. The paper's 87.3%

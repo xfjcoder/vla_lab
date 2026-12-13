@@ -1,0 +1,9 @@
+libero_object rendered
+libero_goal rendered
+libero_spatial rendered
+libero_10 rendered
+demo -> nearest other demo: median 3.90  p10 2.32
+layouts 0-4: nearest demo distance median 5.71  min 3.98  share below demo-demo p10: 0.00
+layouts 5-24: nearest demo distance median 5.65  min 3.47  share below demo-demo p10: 0.00
+orientation used: {'asis'}
+finished

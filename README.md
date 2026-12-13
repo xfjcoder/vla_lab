@@ -261,15 +261,18 @@ the laptop's CPU; head-only training on the same 128 px features was about 16x f
 ![results](media/e2e_results.png)
 
 **Result: 56% to 83.5-91.5% average over the four suites, and the encoder is the cause.**
-- **Best run** (12k steps, encoder learning rate equal to the head's): 183/200 = 91.5% [87, 95]. Object 98%,
+- **Best config** (12k steps, encoder learning rate equal to the head's): 183/200 = 91.5% [87, 95] for the best
+  of three seeds; the others scored 89.5% and 89.0%. Object 98%,
   Goal 98%, Spatial 90%, Long 80%. SmolVLA reaches 64% under the same CPU evaluation (reduced run) and 87.3%
   in its paper.
 - **The encoder is what matters.** Same pipeline with the encoder frozen: Object 40%, against 78-98% in every run
   with it trained.
 - **Run-to-run spread is about 2.5 points** (86.0% and 83.5% for two seeds of one 7k config). Differences of
-  about 5 points between single runs are not meaningful; longer runs (12k, 20k) are a few points better.
+  about 5 points between single runs are not meaningful; longer runs (12k, 20k) are a few points better. Three
+  seeds of the 12k config span 89.0-91.5%; a narrower crop (0.7) scored 85.5%.
 - **New layouts, same result.** `e2e_20k` on 20 further layouts per task (800 episodes): 88.1% [86, 90],
-  against 89.5% on layouts 0-4.
+  against 89.5% on layouts 0-4. Checked by image distance: those layouts are no closer to the training
+  demonstrations' start frames than layouts 0-4 are.
 - **Robustness.** Light and pixel noise (std 0.1) no longer matter (the earlier model fell from 56% to 30%
   at noise 0.1; this one 90% to 88%). A 20 cm camera shift costs about 20 points. **Moving objects by 6 cm
   is the weakness: 48%.**
