@@ -1,0 +1,39 @@
+[robosuite WARNING] No private macro file found! (__init__.py:7)
+WARNING:robosuite_logs:No private macro file found!
+[robosuite WARNING] It is recommended to use a private macro file (__init__.py:8)
+WARNING:robosuite_logs:It is recommended to use a private macro file
+[robosuite WARNING] To setup, run: python /home/cstu/robo/vla_lab/.venv/lib/python3.12/site-packages/robosuite/scripts/setup_macros.py (__init__.py:9)
+WARNING:robosuite_logs:To setup, run: python /home/cstu/robo/vla_lab/.venv/lib/python3.12/site-packages/robosuite/scripts/setup_macros.py
+[info] using task orders [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+[info] using task orders [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+[info] using task orders [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+[info] using task orders [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+[info] using task orders [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+[info] using task orders [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+[info] using task orders [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+[info] using task orders [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+[info] using task orders [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+[info] using task orders [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+Local assets not found. Downloading from HuggingFace Hub...
+Assets already downloaded at /home/cstu/.cache/libero/assets
+Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 8332.14it/s]
+{'task_id': 0, 'task': 'pick up the alphabet soup and place it in the basket', 'used': 'pick up the alphabet soup and place it in the basket', 'success': 3, 'n': 5, 'steps': 270, 'inferences': 54, 's': 493.1}
+Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 7688.03it/s]
+{'task_id': 1, 'task': 'pick up the cream cheese and place it in the basket', 'used': 'pick up the cream cheese and place it in the basket', 'success': 3, 'n': 5, 'steps': 270, 'inferences': 54, 's': 607.4}
+Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 8852.37it/s]
+{'task_id': 2, 'task': 'pick up the salad dressing and place it in the basket', 'used': 'pick up the salad dressing and place it in the basket', 'success': 0, 'n': 5, 'steps': 270, 'inferences': 54, 's': 569.7}
+Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 6396.31it/s]
+{'task_id': 3, 'task': 'pick up the bbq sauce and place it in the basket', 'used': 'pick up the bbq sauce and place it in the basket', 'success': 2, 'n': 5, 'steps': 270, 'inferences': 54, 's': 517.6}
+Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 2868.75it/s]
+{'task_id': 4, 'task': 'pick up the ketchup and place it in the basket', 'used': 'pick up the ketchup and place it in the basket', 'success': 3, 'n': 5, 'steps': 270, 'inferences': 54, 's': 103.9}
+Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 8198.69it/s]
+{'task_id': 5, 'task': 'pick up the tomato sauce and place it in the basket', 'used': 'pick up the tomato sauce and place it in the basket', 'success': 4, 'n': 5, 'steps': 270, 'inferences': 54, 's': 510.0}
+Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 8066.87it/s]
+{'task_id': 6, 'task': 'pick up the butter and place it in the basket', 'used': 'pick up the butter and place it in the basket', 'success': 2, 'n': 5, 'steps': 270, 'inferences': 54, 's': 506.9}
+Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 6484.45it/s]
+{'task_id': 7, 'task': 'pick up the milk and place it in the basket', 'used': 'pick up the milk and place it in the basket', 'success': 3, 'n': 5, 'steps': 270, 'inferences': 54, 's': 373.6}
+Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 4989.93it/s]
+{'task_id': 8, 'task': 'pick up the chocolate pudding and place it in the basket', 'used': 'pick up the chocolate pudding and place it in the basket', 'success': 3, 'n': 5, 'steps': 270, 'inferences': 54, 's': 412.2}
+Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 6220.23it/s]
+{'task_id': 9, 'task': 'pick up the orange juice and place it in the basket', 'used': 'pick up the orange juice and place it in the basket', 'success': 1, 'n': 5, 'steps': 270, 'inferences': 54, 's': 68.2}
+{'run': 'runs/e2e_enclr1_12k', 'suite': 'libero_object', 'success': 24, 'n': 50, 'pc': 48.0, 'ci95': [np.float64(34.8), np.float64(61.5)], 'n_exec': 5, 'layout_block': 1, 'probe': 'objects', 'level': 0.06, 'min': 69.6}

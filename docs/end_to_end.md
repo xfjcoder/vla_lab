@@ -186,6 +186,11 @@ training demos than layouts 0-4. So the evaluation layouts are not copies of tra
 distance, not a comparison of simulator states, so it rules out near-identical starts but not small
 object offsets.
 
+**Not valid for Object.** On the Object suite the simulator renders a darker floor with a rotated texture, so
+its frames are about 35 away from every demo (4-7 on the other three suites), whatever the layout. For Object the
+check says nothing, and the table above is dominated by Goal, Spatial and Long. The policy copes with that
+difference (Object is about 96%), but overlap for Object layouts 5-24 is unchecked.
+
 ## 6. Robustness probes
 
 ![probes](../media/e2e_probes.png)
@@ -297,7 +302,8 @@ to it.
   `e2e_enclr1_s1` (against `e2e_enclr1`) and the two extra 12k seeds. Differences of about 5 points between single runs are inside the noise
   of the evaluation and of training.
 - **Layouts.** Layouts 0-4 for everything except section 5, and section 5 is `e2e_20k` only.
-- **Layout overlap** was checked by image distance only (section 5), not by simulator state.
+- **Layout overlap** was checked by image distance only (section 5), not by simulator state, and not at all for
+  Object (its simulator frames differ from the dataset's).
 - **128 px only.** The frozen-feature results that this is compared with include 224 px runs; the 128 px frozen run
   is the like-for-like control. 224 px end to end was not tried (82 GB of frames).
 - **The SmolVLA figure is not like-for-like**: 3 episodes per task on layouts 0-2, from Stage 1b. The paper's 87.3%
@@ -348,3 +354,53 @@ finished run and evaluate it), `make_videos.sh` for section 7. They have this ma
 Figures: `scripts/make_e2e_figs.py` (reads the result files in `logs/e2e/`). Files: `e2e.py` (encoder, crops,
 simulator preprocessing), `train_e2e.py`, `scripts/prep_frames.py`. `train.py` also gained `--device cuda` for the
 cached-feature model.
+
+## 10. Self-collected episodes for moved objects (pilot)
+
+Section 6 leaves moved objects as the weakness (about 50%), and the 224 px run showed it is not the resolution. The
+data is the likely limit, but the dataset has no object poses or simulator states (videos, an 8-d state and actions
+only), so the demonstrations cannot be retargeted to moved objects without the raw LIBERO files. The pilot instead
+asks the policy to make the data: run `e2e_enclr1_12k` in scenes with every object moved by up to +-6 cm (the
+objects probe), keep the successful episodes, and train on them with the original demonstrations.
+
+**Collection.** `eval_small.py --record DIR` saves each successful episode as the 128 px frames the policy saw, the
+state and the executed actions. `scripts/e2e_runs/pilot_collect.sh`: seed 5000 (the probe uses 1000), layout blocks
+1 and 2 (layouts 5-14), 100 episodes per suite, 400 in all, 275 minutes on a loaded laptop.
+
+| suite | successes of 100 |
+|---|---|
+| Object | 49 |
+| Goal | 52 |
+| Spatial | 44 |
+| Long | 51 |
+| all | 196 (49%) |
+
+195 episodes were kept (one succeeded after a single step, because the shift left the task already satisfied; episodes
+under 40 steps are dropped): 32,978 frames, mean length 168 steps against 162 for the demonstrations, with action
+spread and gripper share within a few percent. Every one of the 40 tasks has at least one episode (smallest: Goal
+task 6 and Spatial task 0, one each; about 5 per task on average).
+
+On Object the simulator draws a darker floor with a rotated texture than the dataset's frames (about 35 mean pixel
+difference against 4-7 on the other suites). The policy copes (Object is about 96%), but the new Object episodes
+carry the simulator's look, not the dataset's.
+
+**Retrain** (`e2e_rft1_12k`): the original data plus the 195 episodes (`scripts/build_rft_set.py`), the new rows
+sampled three times as often (`--extra-from`, `--extra-weight 3`), 12k steps, encoder lr x1, otherwise as the best
+run. Evaluated on layouts 0-4 with the probe's seed, so the new data (layouts 5-14, seed 5000) is not in the test.
+Success criterion, set beforehand: at least 65 of 100 on the objects probe (baseline 52-53) with the clean total no
+more than 3 below 183.
+
+| | `e2e_enclr1_12k` | `e2e_rft1_12k` |
+|---|---|---|
+| objects moved 6 cm, Goal + Spatial (of 100) | 53 | **50** |
+| clean, four suites (of 200) | 183 | 183 |
+| camera moved 20 cm, Goal + Spatial (of 100) | 65 | 81 |
+
+**Result: no gain on moved objects**, though the training data contained exactly that kind of shift. The pilot did
+not clear its bar. The clean score is unchanged, so the added episodes did no harm. The camera probe is 16 points
+higher (81 against 65); it was not what the pilot tested, there is one run, and the reason is unknown (a guess: the
+new frames come from the simulator and add appearance variety). Treat it as a lead, not a finding.
+
+The dose was small (about 5 episodes per task, 12% of the frames before the 3x weighting), so this does not rule
+the method out; it shows that this much does not move the number. A larger collection (layouts 25-49, about 2,000
+episodes, `scripts/e2e_runs/collect2.sh`) was started; its result is not in yet.

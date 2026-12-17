@@ -279,6 +279,9 @@ the laptop's CPU; head-only training on the same 128 px features was about 16x f
   at noise 0.1; this one 90% to 88%). A 20 cm camera shift costs about 20 points. **Moving objects by 6 cm
   is the weakness: 48%.** A 224 px agentview did not fix it (52% against 53% for the same run at 128 px), so
   the limit looks like the data (one layout distribution), not the resolution.
+- **Self-collected episodes** (`docs/end_to_end.md`, section 10): 195 successful rollouts of the best model in scenes
+  with objects moved +-6 cm, added to the training set, did not help the moved-object probe (50 against 53) and
+  left the clean score unchanged (183/200). A larger collection is running.
 - **Augmenting with light and noise did not help** (79.5% average), and validation loss did not predict
   success.
 

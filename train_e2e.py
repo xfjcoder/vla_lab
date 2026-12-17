@@ -44,6 +44,8 @@ def main():
     ap.add_argument("--d", type=int, default=256)
     ap.add_argument("--layers", type=int, default=4)
     ap.add_argument("--enc-layers", type=int, default=2)
+    ap.add_argument("--extra-from", type=int, default=0, help="rows >= this are self-collected episodes (build_rft_set.py)")
+    ap.add_argument("--extra-weight", type=int, default=1, help="sample the extra rows this many times as often")
     ap.add_argument("--no-text", action="store_true")
     ap.add_argument("--arch", default="resnet18", choices=["resnet18", "resnet34"])
     ap.add_argument("--no-pretrain", action="store_true", help="random initial encoder instead of ImageNet weights")
@@ -66,6 +68,10 @@ def main():
     val_eps = rng.choice(eps, size=max(1, len(eps) // 20), replace=False)    # the same split as train.py (same seed)
     is_val = np.isin(D["episode_index"], val_eps)
     tr, va = np.nonzero(~is_val)[0], np.nonzero(is_val)[0]
+    if a.extra_from and a.extra_weight > 1:
+        extra = tr[tr >= a.extra_from]
+        tr = np.concatenate([tr] + [extra] * (a.extra_weight - 1))
+        print(f"{len(extra)} extra rows, sampled x{a.extra_weight}", flush=True)
     n_ag = (agent.shape[1] // 32) ** 2 if agent is not None else 16          # ResNet stride 32: 224 px -> 7 x 7
     cfg = dict(d=a.d, layers=a.layers, enc_layers=a.enc_layers, H=a.H, use_text=not a.no_text,
                n_tok=(n_ag, 16) if agent is not None else 16)

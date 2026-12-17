@@ -8,10 +8,12 @@ an H-action chunk; the first n_exec actions are applied, then it replans.
 """
 import argparse
 import json
+import os
 import time
 
 import numpy as np
 import torch
+import torch.nn.functional as Fn
 
 import e2e
 from scripts.cache_feats import encode_texts, image_encoder, prep as prep_img
@@ -60,6 +62,8 @@ def main():
                     choices=["none", "camera", "light", "objects", "noise", "paraphrase"], help="see probes.py")
     ap.add_argument("--level", type=float, default=0.0)
     ap.add_argument("--video", help="directory: save every episode (agentview | wrist) as mp4")
+    ap.add_argument("--record", help="directory: save each SUCCESSFUL episode as an .npz (128 px frames as the policy sees "
+                                     "them, state, executed actions) for training (Stage 3 pilot, scripts/e2e_runs/)")
     ap.add_argument("--instruction", help="replace each task's instruction with this text (success is still "
                                           "judged on the original task)")
     a = ap.parse_args()
@@ -105,6 +109,7 @@ def main():
         succ = np.zeros(a.n, bool)
         queue, step, n_inf = [], 0, 0
         frames = [[] for _ in range(a.n)]
+        rec = [dict(img=[], state=[], action=[]) for _ in range(a.n)]
         while not done.all() and step < max_steps:
             if not queue:
                 o = pre(prep(obs))
@@ -128,6 +133,18 @@ def main():
                     frames[i].append(np.concatenate([np.asarray(obs[f"observation.images.{c}"][i])
                                                      for c in ("image", "image2")], 1))
             act = np.clip(queue.pop(0), -1.0, 1.0).astype(np.float32)
+            if a.record:
+                o_r = pre(prep(obs))
+                im = []
+                for cam in ("observation.images.image", "observation.images.image2"):
+                    x = o_r[cam].float()
+                    x = x / 255.0 if x.max() > 1.5 else x
+                    x = Fn.interpolate(x, size=(e2e.RES, e2e.RES), mode="bilinear", antialias=True, align_corners=False)
+                    im.append((x * 255).round().clamp(0, 255).byte().permute(0, 2, 3, 1).numpy())
+                im = np.stack(im, 1)
+                st = o_r["observation.state"].numpy()
+                for i in np.nonzero(~done)[0]:
+                    rec[i]["img"].append(im[i]); rec[i]["state"].append(st[i]); rec[i]["action"].append(act[i])
             obs, rew, term, trunc, info = env.step(act)
             ok = None
             if "final_info" in info and isinstance(info["final_info"], dict):
@@ -139,6 +156,11 @@ def main():
             done |= np.asarray(term) | np.asarray(trunc)
             step += 1
         k = int(succ.sum())
+        if a.record:
+            os.makedirs(a.record, exist_ok=True)
+            for i in np.nonzero(succ)[0]:
+                np.savez(f"{a.record}/{a.suite}_t{tid}_b{a.layout_block}_l{i}_s{a.seed}.npz", img=np.stack(rec[i]["img"]),
+                         state=np.stack(rec[i]["state"]), action=np.stack(rec[i]["action"]), task=text, task_id=tid)
         if a.video:
             for i in range(a.n):
                 lay = a.layout_block * a.n + i
