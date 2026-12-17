@@ -21,7 +21,10 @@ class SmallVLA(nn.Module):
         super().__init__()
         self.H, self.a_dim, self.use_text = H, a_dim, use_text
         self.img_proj = nn.Linear(img_c, d)
-        self.img_pos = nn.Parameter(torch.randn(2, n_tok, d) * 0.02)          # camera x grid position
+        if isinstance(n_tok, int):
+            self.img_pos = nn.Parameter(torch.randn(2, n_tok, d) * 0.02)      # camera x grid position
+        else:                                                                  # a different grid per camera
+            self.img_pos = nn.ParameterList([nn.Parameter(torch.randn(n, d) * 0.02) for n in n_tok])
         self.state_proj = nn.Linear(s_dim, d)
         self.txt_proj = nn.Linear(txt_dim, d)
         self.act_proj = nn.Linear(a_dim, d)
@@ -45,9 +48,12 @@ class SmallVLA(nn.Module):
 
     def obs_tokens(self, img, state, txt):
         """img: (B, 2, 512, 4, 4) float; state: (B, 8) normalised; txt: (B, 384)."""
-        B = img.shape[0]
-        g = img.flatten(3).transpose(2, 3)                                    # (B, 2, 16, 512)
-        t_img = (self.img_proj(g) + self.img_pos).flatten(1, 2) + self.type_emb[0]
+        if isinstance(img, (tuple, list)):                                    # one (B, 512, h, w) grid per camera
+            t_img = torch.cat([self.img_proj(g.flatten(2).transpose(1, 2)) + p
+                               for g, p in zip(img, self.img_pos)], 1) + self.type_emb[0]
+        else:
+            g = img.flatten(3).transpose(2, 3)                                # (B, 2, 16, 512)
+            t_img = (self.img_proj(g) + self.img_pos).flatten(1, 2) + self.type_emb[0]
         t_s = self.state_proj(state)[:, None] + self.type_emb[1]
         t_txt = self.txt_proj(txt if self.use_text else torch.zeros_like(txt))[:, None] + self.type_emb[2]
         return self.enc(torch.cat([t_img, t_s, t_txt], 1))
@@ -69,7 +75,7 @@ class SmallVLA(nn.Module):
 
     @torch.no_grad()
     def sample(self, img, state, txt, steps=10, generator=None):
-        B = img.shape[0]
+        B = state.shape[0]
         obs = self.obs_tokens(img, state, txt)
         x = torch.randn(B, self.H, self.a_dim, generator=generator)
         for i in range(steps):

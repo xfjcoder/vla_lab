@@ -17,11 +17,11 @@ MEAN = torch.tensor([0.485, 0.456, 0.406]).view(1, 3, 1, 1)
 STD = torch.tensor([0.229, 0.224, 0.225]).view(1, 3, 1, 1)
 
 
-def make_encoder(pretrained=True):
-    """ImageNet ResNet-18 trunk: (n, 3, 128, 128) normalised -> (n, 512, 4, 4). Same layout as
+def make_encoder(pretrained=True, arch="resnet18"):
+    """ImageNet ResNet trunk: (n, 3, 128, 128) normalised -> (n, 512, 4, 4). For resnet18 the same layout as
     scripts.cache_feats.image_encoder, so the state dicts are interchangeable."""
-    r18 = torchvision.models.resnet18(weights="IMAGENET1K_V1" if pretrained else None)
-    return nn.Sequential(*list(r18.children())[:-2])
+    net = getattr(torchvision.models, arch)(weights="IMAGENET1K_V1" if pretrained else None)
+    return nn.Sequential(*list(net.children())[:-2])
 
 
 def freeze_bn(m):
@@ -37,6 +37,7 @@ def crop_resize(x, frac, rng=None):
     if frac >= 1.0:
         return x
     n, s = len(x), frac * x.shape[-1]
+    res = x.shape[-1]
     room = x.shape[-1] - s
     if rng is None:
         o = torch.full((n, 2), room / 2)
@@ -44,15 +45,15 @@ def crop_resize(x, frac, rng=None):
         o = torch.from_numpy(rng.random((n, 2)) * room).float()
     o = o.to(x.device)
     boxes = torch.cat([torch.arange(n, device=x.device)[:, None].float(), o, o + s], 1)
-    return roi_align(x, boxes, output_size=RES, spatial_scale=1.0, sampling_ratio=2, aligned=True)
+    return roi_align(x, boxes, output_size=res, spatial_scale=1.0, sampling_ratio=2, aligned=True)
 
 
 def normalise(x):
     return (x - MEAN.to(x.device)) / STD.to(x.device)
 
 
-def prep_sim(x, frac):
+def prep_sim(x, frac, res=RES):
     """Simulator frames, float (n, 3, 256, 256) in [0, 1] -> encoder input, like the stored frames then a centre crop."""
-    x = Fn.interpolate(x, size=(RES, RES), mode="bilinear", antialias=True, align_corners=False)
+    x = Fn.interpolate(x, size=(res, res), mode="bilinear", antialias=True, align_corners=False)
     x = (x * 255).round() / 255                                            # the stored frames are uint8
     return normalise(crop_resize(x, frac))

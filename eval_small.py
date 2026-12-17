@@ -74,10 +74,12 @@ def main():
     model.eval()
     norm = Norm.from_dict(ck["norm"])
     enc = image_encoder()
+    feat = ck.get("feat", dict(res=128, crop_frac=1.0))
     if "encoder" in ck:                                                # trained end to end (train_e2e.py)
+        enc = e2e.make_encoder(False, feat.get("arch", "resnet18"))
         enc.load_state_dict(ck["encoder"])
-    H = ck["cfg"]["H"]
-    feat = ck.get("feat", dict(res=128, crop_frac=1.0))               # crop-trained models see a centre crop
+        enc.eval()
+    H = ck["cfg"]["H"]               # crop-trained models see a centre crop
     task_ids = a.tasks if a.tasks else list(range(10))
     env_cfg = LiberoEnvConfig(task=a.suite, task_ids=task_ids)
     pre, _ = env_cfg.get_env_processors()
@@ -113,8 +115,9 @@ def main():
                         x = x / 255.0 if x.max() > 1.5 else x
                         if a.probe == "noise":
                             x = probes.noisy(x, a.level, gen)
-                        g.append(enc(e2e.prep_sim(x, feat["crop_frac"]) if "encoder" in ck else prep_img(x, feat["res"], feat["crop_frac"])).half().float())
-                    img = torch.stack(g, 1)
+                        res = feat["agent_res"] if feat.get("agent_res") and cam.endswith("image") else e2e.RES   # agentview may be higher-res
+                        g.append(enc(e2e.prep_sim(x, feat["crop_frac"], res) if "encoder" in ck else prep_img(x, feat["res"], feat["crop_frac"])).half().float())
+                    img = g if feat.get("agent_res") else torch.stack(g, 1)       # separate grids per camera
                     s = torch.from_numpy(norm.state(o["observation.state"].numpy()).astype(np.float32))
                     chunk = model.sample(img, s, txt, steps=a.steps, generator=gen).numpy()
                 chunk = norm.unaction(chunk)

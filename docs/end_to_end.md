@@ -102,6 +102,10 @@ suite (50 episodes per suite, 200 for the average). "lr" is the encoder's learni
 | `e2e_12k_s1` | 12k | 1.0 | 0.9 | seed 1 | 66.7 | 0.380 | 48 | 47 | 42 | 42 | 179/200 = 89.5% |
 | `e2e_12k_s2` | 12k | 1.0 | 0.9 | seed 2 | 67.5 | 0.373 | 47 | 45 | 43 | 43 | 178/200 = 89.0% |
 | `e2e_12k_crop70` | 12k | 1.0 | 0.7 | | 67.4 | 0.339 | 48 | 45 | 40 | 38 | 171/200 = 85.5% |
+| `e2e_20k_x1` | 20k | 1.0 | 0.9 | | 112.2 | 0.401 | 45 | 46 | 41 | 46 | 178/200 = 89.0% |
+| `e2e_scratch_12k` | 12k | 1.0 | 0.9 | random-init encoder | 67.3 | 0.349 | 34 | 43 | 36 | 36 | 149/200 = 74.5% |
+| `e2e_r34_12k` | 12k | 1.0 | 0.9 | ResNet-34 | 101.7 | 0.353 | 44 | 47 | 47 | 42 | 180/200 = 90.0% |
+| `e2e_224a_12k` | 12k | 1.0 | 0.9 | agentview at 224 px | 119.4 | 0.365 | 48 | 47 | 47 | 41 | 183/200 = 91.5% |
 
 Cells are successes out of 50. A blank cell was not evaluated: the first five runs are single-factor
 tests that were run on Object and Goal only. The 95% interval of a four-suite average is about +-4.5 points
@@ -129,6 +133,14 @@ and SmolVLA 64% in the reduced CPU evaluation of Stage 1b (3 episodes per task).
   against 86.0% and 83.5% for two 7k runs at x1; 20k steps at x0.3 scores 89.5%. The 12k seeds span 2.5 points, as
   the 7k pair did. 91.5% is the best of three, so 89-91.5% is the fair statement for this config. The gap to 7k
   is above the seed spread but inside the intervals.
+- **ImageNet pre-training matters.** The same ResNet-18 with random initial weights (`e2e_scratch_12k`) scores
+  74.5%, 16 points below the pretrained run with identical settings (91.5%, and 89.0-89.5% for its other two
+  seeds), most of it on Object (34/50 against 47-49). Training the encoder is what lifts the score over the frozen
+  one (section above), but it starts from good features: it does not learn them from 50 demonstrations per task
+  alone.
+- **More steps, a bigger encoder and a higher resolution add nothing.** 20k steps at x1 scores 89.0%, ResNet-34
+  (12k) 90.0%, and the agentview at 224 px with the wrist at 128 px 91.5%: all inside the 89.0-91.5% spread of
+  the three ResNet-18 seeds at 12k. The recipe has levelled off near 90% on layouts 0-4.
 - **Narrower crop: no gain.** At 12k steps a crop of 0.7 scores 85.5% (171/200), below the three 0.9 seeds
   (89.0-91.5%), with Spatial and Long lowest (40 and 38). One run, so it is at most a hint that 0.7 is worse; it
   is clearly not better, and with 0.8 (section above) the crop size is not a lever.
@@ -199,6 +211,23 @@ path with no change (light x1.0), as in Stage 1c.
   reads the scene better.
 - `e2e_aug` is below `e2e_enclr1` even on the unchanged scene (78% against 90%), so its probe numbers should be
   read against its own control, not against `e2e_enclr1`'s.
+
+**Does a higher resolution help with moved objects?** The hypothesis was that a 6 cm shift is only a few pixels
+at 128 px. `e2e_224a_12k` gives the agentview 224 px (a 7 x 7 grid, 49 tokens; the wrist camera stays at 128 px,
+16 tokens) and is compared with the 128 px run of the same length, `e2e_enclr1_12k`. Goal + Spatial, 100 episodes
+per cell:
+
+| | `e2e_enclr1` (7k) | `e2e_enclr1_12k` (128 px) | `e2e_224a_12k` (224 px) |
+|---|---|---|---|
+| control (unchanged scene) | 88 | 94 | 94 |
+| objects moved, +-6 cm | 48 | 53 | 52 |
+| camera moved sideways 20 cm | 69 | 65 | 73 |
+
+No effect on moved objects (53 and 52 of 100); the camera probe is 8 points higher, within the noise of a single
+run (the 95% interval of a count of 70 out of 100 is about +-9). So the resolution of the input is not what
+limits the policy on moved objects. What is left is the data: 50 demonstrations per task, all from one layout
+distribution, which does not teach a policy where an object can be. Collecting or generating demonstrations with
+moved objects would be the next thing to try; no encoder change here does it.
 
 The Stage 2 column is the Stage 1c table of the README: the same probes, levels, suites and 100 episodes per
 cell. Its control (56%) was 9 points below its own unprobed run, which the README attributes to sampling noise
@@ -287,6 +316,9 @@ indices and text embeddings from `data/feats` (made by `scripts/cache_feats.py`)
 # once: decode the videos to 128 px frames (26.9 GB, about 8 min on the 1070)
 HF_HUB_OFFLINE=1 python scripts/prep_frames.py --out data/frames128.npy
 
+# optional: the agentview at 224 px (41 GB, about 6 min), then train with --frames-agent data/frames224_agent.npy
+HF_HUB_OFFLINE=1 python scripts/prep_frames.py --cam 0 --res 224 --out data/frames224_agent.npy
+
 # train (about 40 min per 7k steps on a GTX 1070)
 python train_e2e.py --enc-lr 1.0 --steps 12000 --out runs/e2e_enclr1_12k      # the best run
 python train_e2e.py --enc-lr 0                 --out runs/e2e_frozen           # control: encoder frozen
@@ -294,7 +326,9 @@ python train_e2e.py --enc-lr 1.0 --photo-aug   --out runs/e2e_aug              #
 ```
 
 `train_e2e.py` flags: `--enc-lr` (encoder learning rate as a multiple of `--lr`, 0 freezes it), `--crop-frac`
-(0.9; 1 disables the crop), `--photo-aug`, `--steps`, `--bs`, `--seed`, `--device`, `--no-text`.
+(0.9; 1 disables the crop), `--photo-aug`, `--steps`, `--bs`, `--seed`, `--device`, `--no-text`, `--arch`
+(resnet18 or resnet34), `--no-pretrain` (random initial encoder), `--frames-agent` (agentview at its own resolution).
+Studio (`studio.py`) does not load the 224 px or ResNet-34 checkpoints.
 
 On the laptop, copy `runs/NAME` over and evaluate as before:
 

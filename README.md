@@ -269,13 +269,16 @@ the laptop's CPU; head-only training on the same 128 px features was about 16x f
   with it trained.
 - **Run-to-run spread is about 2.5 points** (86.0% and 83.5% for two seeds of one 7k config). Differences of
   about 5 points between single runs are not meaningful; longer runs (12k, 20k) are a few points better. Three
-  seeds of the 12k config span 89.0-91.5%; a narrower crop (0.7) scored 85.5%.
+  seeds of the 12k config span 89.0-91.5%; a narrower crop (0.7) scored 85.5%. 20k steps (89.0%), ResNet-34
+  (90.0%) and a 224 px agentview (91.5%) add nothing; an encoder with random initial weights scores 74.5%, so
+  the ImageNet start matters.
 - **New layouts, same result.** `e2e_20k` on 20 further layouts per task (800 episodes): 88.1% [86, 90],
   against 89.5% on layouts 0-4. Checked by image distance: those layouts are no closer to the training
   demonstrations' start frames than layouts 0-4 are.
 - **Robustness.** Light and pixel noise (std 0.1) no longer matter (the earlier model fell from 56% to 30%
   at noise 0.1; this one 90% to 88%). A 20 cm camera shift costs about 20 points. **Moving objects by 6 cm
-  is the weakness: 48%.**
+  is the weakness: 48%.** A 224 px agentview did not fix it (52% against 53% for the same run at 128 px), so
+  the limit looks like the data (one layout distribution), not the resolution.
 - **Augmenting with light and noise did not help** (79.5% average), and validation loss did not predict
   success.
 
