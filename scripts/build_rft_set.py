@@ -20,6 +20,8 @@ ap.add_argument("--pilot", nargs="+", required=True)
 ap.add_argument("--out-feats", required=True)
 ap.add_argument("--out-frames", required=True)
 ap.add_argument("--min-len", type=int, default=40)
+ap.add_argument("--extra-only", action="store_true", help="--out-frames holds only the NEW rows (train_e2e.py --frames-extra); the original frames are not copied")
+ap.add_argument("--delete-after", action="store_true", help="remove each .npz once its frames are written (disk)")
 a = ap.parse_args()
 
 tasks = json.load(open(f"{a.feats}/tasks.json"))
@@ -56,14 +58,19 @@ if not os.path.exists(link):
 fr = np.load(a.frames, mmap_mode="r")
 assert len(fr) == n_old
 n_new = sum(len(x) for x in new["action"])
-out = np.lib.format.open_memmap(a.out_frames, mode="w+", dtype=np.uint8, shape=(n_old + n_new,) + fr.shape[1:])
-for i in range(0, n_old, 20000):
-    j = min(i + 20000, n_old)
-    out[i:j] = fr[i:j]
-i = n_old
+rows_out = n_new if a.extra_only else n_old + n_new
+out = np.lib.format.open_memmap(a.out_frames, mode="w+", dtype=np.uint8, shape=(rows_out,) + fr.shape[1:])
+i = 0
+if not a.extra_only:
+    for i in range(0, n_old, 20000):
+        j = min(i + 20000, n_old)
+        out[i:j] = fr[i:j]
+    i = n_old
 for f, _ in eps:
     x = np.load(f)["img"]
     out[i:i + len(x)] = x
     i += len(x)
+    if a.delete_after:
+        os.remove(f)
 out.flush()
 print(f"rows: {n_old} original + {n_new} new = {n_old + n_new}; --extra-from {n_old}")

@@ -31,6 +31,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--feats", default="data/feats", help="for state / action / indices / text embeddings only")
     ap.add_argument("--frames", default="data/frames128.npy")
+    ap.add_argument("--frames-extra", help="frames of the rows >= --extra-from, in their own file (build_rft_set.py --extra-only)")
     ap.add_argument("--frames-agent", help="agentview frames at a higher resolution, uint8 (N, R, R, 3) (prep_frames.py --cam 0 --res R); the wrist camera stays at 128 px from --frames")
     ap.add_argument("--out", default="runs/e2e_128")
     ap.add_argument("--steps", type=int, default=7000)
@@ -59,10 +60,11 @@ def main():
     os.makedirs(a.out, exist_ok=True)
     D = load(a.feats)
     frames = np.load(a.frames, mmap_mode="r")
+    extra_fr = np.load(a.frames_extra, mmap_mode="r") if a.frames_extra else None
     agent = np.load(a.frames_agent, mmap_mode="r") if a.frames_agent else None
     if agent is not None:
         assert len(agent) == len(frames), (agent.shape, frames.shape)
-    assert len(frames) == len(D["state"]), (frames.shape, D["state"].shape)
+    assert len(frames) + (len(extra_fr) if extra_fr is not None else 0) == len(D["state"]), (frames.shape, D["state"].shape)
     norm = Norm(D["state"], D["action"])
     eps = np.unique(D["episode_index"])
     val_eps = rng.choice(eps, size=max(1, len(eps) // 20), replace=False)    # the same split as train.py (same seed)
@@ -89,7 +91,15 @@ def main():
 
     def fetch(idx, pin=True):
         """uint8 frames for rows idx: (B, 2, 128, 128, 3), or that and the agentview at its own resolution."""
-        f = torch.from_numpy(np.ascontiguousarray(frames[idx]))
+        if extra_fr is not None:                                        # rows >= len(frames) live in the extra file
+            n0 = len(frames)
+            f = np.empty((len(idx),) + frames.shape[1:], np.uint8)
+            old = idx < n0
+            f[old] = frames[idx[old]]
+            f[~old] = extra_fr[idx[~old] - n0]
+            f = torch.from_numpy(f)
+        else:
+            f = torch.from_numpy(np.ascontiguousarray(frames[idx]))
         if agent is not None:
             f = (f, torch.from_numpy(np.ascontiguousarray(agent[idx])))
         if pin:

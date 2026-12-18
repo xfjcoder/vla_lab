@@ -1,0 +1,39 @@
+[robosuite WARNING] No private macro file found! (__init__.py:7)
+WARNING:robosuite_logs:No private macro file found!
+[robosuite WARNING] It is recommended to use a private macro file (__init__.py:8)
+WARNING:robosuite_logs:It is recommended to use a private macro file
+[robosuite WARNING] To setup, run: python /home/cstu/robo/vla_lab/.venv/lib/python3.12/site-packages/robosuite/scripts/setup_macros.py (__init__.py:9)
+WARNING:robosuite_logs:To setup, run: python /home/cstu/robo/vla_lab/.venv/lib/python3.12/site-packages/robosuite/scripts/setup_macros.py
+[info] using task orders [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+[info] using task orders [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+[info] using task orders [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+[info] using task orders [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+[info] using task orders [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+[info] using task orders [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+[info] using task orders [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+[info] using task orders [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+[info] using task orders [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+[info] using task orders [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+Local assets not found. Downloading from HuggingFace Hub...
+Assets already downloaded at /home/cstu/.cache/libero/assets
+Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 8006.47it/s]
+{'task_id': 0, 'task': 'pick up the black bowl between the plate and the ramekin and place it on the plate', 'used': 'pick up the black bowl between the plate and the ramekin and place it on the plate', 'success': 2, 'n': 5, 'steps': 270, 'inferences': 54, 's': 122.6}
+Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 3339.41it/s]
+{'task_id': 1, 'task': 'pick up the black bowl next to the ramekin and place it on the plate', 'used': 'pick up the black bowl next to the ramekin and place it on the plate', 'success': 4, 'n': 5, 'steps': 270, 'inferences': 54, 's': 120.9}
+Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 2708.68it/s]
+{'task_id': 2, 'task': 'pick up the black bowl from table center and place it on the plate', 'used': 'pick up the black bowl from table center and place it on the plate', 'success': 4, 'n': 5, 'steps': 270, 'inferences': 54, 's': 119.4}
+Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 3262.40it/s]
+{'task_id': 3, 'task': 'pick up the black bowl on the cookie box and place it on the plate', 'used': 'pick up the black bowl on the cookie box and place it on the plate', 'success': 2, 'n': 5, 'steps': 270, 'inferences': 54, 's': 135.6}
+Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 4594.47it/s]
+{'task_id': 4, 'task': 'pick up the black bowl in the top drawer of the wooden cabinet and place it on the plate', 'used': 'pick up the black bowl in the top drawer of the wooden cabinet and place it on the plate', 'success': 0, 'n': 5, 'steps': 270, 'inferences': 54, 's': 174.2}
+Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 5980.25it/s]
+{'task_id': 5, 'task': 'pick up the black bowl on the ramekin and place it on the plate', 'used': 'pick up the black bowl on the ramekin and place it on the plate', 'success': 0, 'n': 5, 'steps': 270, 'inferences': 54, 's': 140.3}
+Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 6379.59it/s]
+{'task_id': 6, 'task': 'pick up the black bowl next to the cookie box and place it on the plate', 'used': 'pick up the black bowl next to the cookie box and place it on the plate', 'success': 4, 'n': 5, 'steps': 270, 'inferences': 54, 's': 92.5}
+Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 4886.37it/s]
+{'task_id': 7, 'task': 'pick up the black bowl on the stove and place it on the plate', 'used': 'pick up the black bowl on the stove and place it on the plate', 'success': 3, 'n': 5, 'steps': 270, 'inferences': 54, 's': 96.8}
+Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 3876.96it/s]
+{'task_id': 8, 'task': 'pick up the black bowl next to the plate and place it on the plate', 'used': 'pick up the black bowl next to the plate and place it on the plate', 'success': 2, 'n': 5, 'steps': 270, 'inferences': 54, 's': 144.0}
+Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 3074.63it/s]
+{'task_id': 9, 'task': 'pick up the black bowl on the wooden cabinet and place it on the plate', 'used': 'pick up the black bowl on the wooden cabinet and place it on the plate', 'success': 4, 'n': 5, 'steps': 270, 'inferences': 54, 's': 122.8}
+{'run': 'runs/e2e_rft2_20k', 'suite': 'libero_spatial', 'success': 25, 'n': 50, 'pc': 50.0, 'ci95': [np.float64(36.6), np.float64(63.4)], 'n_exec': 5, 'layout_block': 0, 'probe': 'objects', 'level': 0.06, 'min': 21.5}

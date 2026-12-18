@@ -1,0 +1,16 @@
+#!/bin/bash
+# laptop, low priority: usage driver9.sh RUN. Fetch RUN when done; objects probe first, then the clean suites and the camera probe
+cd /home/cstu/robo/vla_lab; R=xfjlinux@192.168.50.2; L=logs/e2e/driver9.log; name=$1
+quiet() { a=$(free -g | awk '/Mem:/{print $7}'); [ "$a" -ge 14 ]; }
+until ssh -o BatchMode=yes -o ConnectTimeout=10 $R "test -f vla_lab/runs/$name/DONE || test -f vla_lab/runs/$name/FAILED"; do sleep 120; done
+ssh -o BatchMode=yes $R "test -f vla_lab/runs/$name/DONE" || { echo "$name failed" >> $L; exit 1; }
+rsync -a $R:vla_lab/runs/$name runs/ && rsync -a $R:vla_lab/logs/$name.log logs/e2e/
+ev() { suite=$1; probe=$2; level=$3; tag=${suite#libero_}; [ "$probe" != none ] && tag=${tag}_${probe}$level
+  [ -f logs/e2e/${name}_$tag.json ] && return
+  until quiet; do sleep 120; done
+  env -u PYTHONPATH MUJOCO_GL=egl nice -n 19 .venv/bin/python eval_small.py --run runs/$name --suite $suite --probe $probe --level $level --out logs/e2e/${name}_$tag.json > logs/e2e/${name}_$tag.log 2>&1
+  echo "$name $tag exit $?" >> $L; }
+for s in libero_goal libero_spatial; do ev $s objects 0.06; done
+for s in libero_object libero_goal libero_spatial libero_10; do ev $s none 0; done
+for s in libero_goal libero_spatial; do ev $s camera 0.2; done
+echo finished >> $L

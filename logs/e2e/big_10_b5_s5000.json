@@ -1,0 +1,120 @@
+{
+ "summary": {
+  "run": "runs/e2e_enclr1_12k",
+  "suite": "libero_10",
+  "success": 28,
+  "n": 50,
+  "pc": 56.0,
+  "ci95": [
+   42.3,
+   68.8
+  ],
+  "n_exec": 5,
+  "layout_block": 5,
+  "probe": "objects",
+  "level": 0.06,
+  "min": 33.4
+ },
+ "tasks": [
+  {
+   "task_id": 0,
+   "task": "put both the alphabet soup and the tomato sauce in the basket",
+   "used": "put both the alphabet soup and the tomato sauce in the basket",
+   "success": 3,
+   "n": 5,
+   "steps": 510,
+   "inferences": 102,
+   "s": 245.4
+  },
+  {
+   "task_id": 1,
+   "task": "put both the cream cheese box and the butter in the basket",
+   "used": "put both the cream cheese box and the butter in the basket",
+   "success": 2,
+   "n": 5,
+   "steps": 510,
+   "inferences": 102,
+   "s": 218.5
+  },
+  {
+   "task_id": 2,
+   "task": "turn on the stove and put the moka pot on it",
+   "used": "turn on the stove and put the moka pot on it",
+   "success": 5,
+   "n": 5,
+   "steps": 273,
+   "inferences": 55,
+   "s": 148.0
+  },
+  {
+   "task_id": 3,
+   "task": "put the black bowl in the bottom drawer of the cabinet and close it",
+   "used": "put the black bowl in the bottom drawer of the cabinet and close it",
+   "success": 4,
+   "n": 5,
+   "steps": 510,
+   "inferences": 102,
+   "s": 195.2
+  },
+  {
+   "task_id": 4,
+   "task": "put the white mug on the left plate and put the yellow and white mug on the right plate",
+   "used": "put the white mug on the left plate and put the yellow and white mug on the right plate",
+   "success": 3,
+   "n": 5,
+   "steps": 510,
+   "inferences": 102,
+   "s": 236.4
+  },
+  {
+   "task_id": 5,
+   "task": "pick up the book and place it in the back compartment of the caddy",
+   "used": "pick up the book and place it in the back compartment of the caddy",
+   "success": 3,
+   "n": 5,
+   "steps": 510,
+   "inferences": 102,
+   "s": 196.2
+  },
+  {
+   "task_id": 6,
+   "task": "put the white mug on the plate and put the chocolate pudding to the right of the plate",
+   "used": "put the white mug on the plate and put the chocolate pudding to the right of the plate",
+   "success": 1,
+   "n": 5,
+   "steps": 510,
+   "inferences": 102,
+   "s": 238.6
+  },
+  {
+   "task_id": 7,
+   "task": "put both the alphabet soup and the cream cheese box in the basket",
+   "used": "put both the alphabet soup and the cream cheese box in the basket",
+   "success": 2,
+   "n": 5,
+   "steps": 510,
+   "inferences": 102,
+   "s": 214.7
+  },
+  {
+   "task_id": 8,
+   "task": "put both moka pots on the stove",
+   "used": "put both moka pots on the stove",
+   "success": 2,
+   "n": 5,
+   "steps": 510,
+   "inferences": 102,
+   "s": 186.2
+  },
+  {
+   "task_id": 9,
+   "task": "put the yellow and white mug in the microwave and close it",
+   "used": "put the yellow and white mug in the microwave and close it",
+   "success": 3,
+   "n": 5,
+   "steps": 510,
+   "inferences": 102,
+   "s": 108.7
+  }
+ ]
+}

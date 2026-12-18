@@ -401,6 +401,25 @@ not clear its bar. The clean score is unchanged, so the added episodes did no ha
 higher (81 against 65); it was not what the pilot tested, there is one run, and the reason is unknown (a guess: the
 new frames come from the simulator and add appearance variety). Treat it as a lead, not a finding.
 
-The dose was small (about 5 episodes per task, 12% of the frames before the 3x weighting), so this does not rule
-the method out; it shows that this much does not move the number. A larger collection (layouts 25-49, about 2,000
-episodes, `scripts/e2e_runs/collect2.sh`) was started; its result is not in yet.
+The dose was small (about 5 episodes per task, 12% of the frames before the 3x weighting), so a larger collection
+followed.
+
+**Scaled collection.** The same procedure on layouts 25-49 (seeds 5000 and 6000), run on the laptop and on the desktop
+(`scripts/e2e_runs/collect2.sh`, `collect_desktop.sh`; the desktop has its own copy of the simulator, whose first frames
+match the laptop's to 0.73 px). Yield stayed near 50%. Together with the pilot: 523 + 544 + 267 + 195 = 1,529 episodes,
+248,723 new frames, nearly as many as the original 273,465. The retrain reads them from a second frames file
+(`train_e2e.py --frames-extra`, `--extra-from`; `build_rft_set.py --extra-only`), new rows at weight 1.
+
+| | baseline 12k | pilot | scaled 12k | scaled 20k |
+|---|---|---|---|---|
+| objects moved 6 cm, Goal + Spatial (of 100) | 53 | 50 | **61** | 52 |
+| clean, four suites (of 200) | 183 | 183 | 183 | 183 |
+| camera moved 20 cm, Goal + Spatial (of 100) | 65 | 81 | 77 | 72 |
+
+**Result: below the bar.** The 12k run reaches 61 on moved objects against the pre-set 65; the 20k run, trained on the
+same data for longer, is back at 52. The two disagree by 9 points, which is about what one 100-episode evaluation can
+move by (the Wilson interval at 55/100 is about +-10), so 61 is not clearly a gain over 53. Clean performance is
+unchanged, so the data does no harm. Moved objects stay near 50-60% even with data of that very kind; adding more of
+the policy's own successes is not the lever. The camera probe is 72-81 in all three retrains against 65, a consistent
+but unplanned and unreplicated difference. Not tested: collecting under the other shifts, collecting from the
+demonstrations themselves (needs the raw LIBERO files for retargeting), or a larger evaluation to separate 61 from 53.

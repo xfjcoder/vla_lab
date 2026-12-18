@@ -1,0 +1,120 @@
+{
+ "summary": {
+  "run": "runs/e2e_enclr1_12k",
+  "suite": "libero_object",
+  "success": 24,
+  "n": 50,
+  "pc": 48.0,
+  "ci95": [
+   34.8,
+   61.5
+  ],
+  "n_exec": 5,
+  "layout_block": 9,
+  "probe": "objects",
+  "level": 0.06,
+  "min": 15.5
+ },
+ "tasks": [
+  {
+   "task_id": 0,
+   "task": "pick up the alphabet soup and place it in the basket",
+   "used": "pick up the alphabet soup and place it in the basket",
+   "success": 2,
+   "n": 5,
+   "steps": 270,
+   "inferences": 54,
+   "s": 96.7
+  },
+  {
+   "task_id": 1,
+   "task": "pick up the cream cheese and place it in the basket",
+   "used": "pick up the cream cheese and place it in the basket",
+   "success": 2,
+   "n": 5,
+   "steps": 270,
+   "inferences": 54,
+   "s": 94.8
+  },
+  {
+   "task_id": 2,
+   "task": "pick up the salad dressing and place it in the basket",
+   "used": "pick up the salad dressing and place it in the basket",
+   "success": 0,
+   "n": 5,
+   "steps": 270,
+   "inferences": 54,
+   "s": 98.8
+  },
+  {
+   "task_id": 3,
+   "task": "pick up the bbq sauce and place it in the basket",
+   "used": "pick up the bbq sauce and place it in the basket",
+   "success": 2,
+   "n": 5,
+   "steps": 270,
+   "inferences": 54,
+   "s": 91.2
+  },
+  {
+   "task_id": 4,
+   "task": "pick up the ketchup and place it in the basket",
+   "used": "pick up the ketchup and place it in the basket",
+   "success": 3,
+   "n": 5,
+   "steps": 270,
+   "inferences": 54,
+   "s": 89.5
+  },
+  {
+   "task_id": 5,
+   "task": "pick up the tomato sauce and place it in the basket",
+   "used": "pick up the tomato sauce and place it in the basket",
+   "success": 3,
+   "n": 5,
+   "steps": 270,
+   "inferences": 54,
+   "s": 88.2
+  },
+  {
+   "task_id": 6,
+   "task": "pick up the butter and place it in the basket",
+   "used": "pick up the butter and place it in the basket",
+   "success": 4,
+   "n": 5,
+   "steps": 270,
+   "inferences": 54,
+   "s": 89.3
+  },
+  {
+   "task_id": 7,
+   "task": "pick up the milk and place it in the basket",
+   "used": "pick up the milk and place it in the basket",
+   "success": 4,
+   "n": 5,
+   "steps": 270,
+   "inferences": 54,
+   "s": 84.9
+  },
+  {
+   "task_id": 8,
+   "task": "pick up the chocolate pudding and place it in the basket",
+   "used": "pick up the chocolate pudding and place it in the basket",
+   "success": 1,
+   "n": 5,
+   "steps": 270,
+   "inferences": 54,
+   "s": 95.4
+  },
+  {
+   "task_id": 9,
+   "task": "pick up the orange juice and place it in the basket",
+   "used": "pick up the orange juice and place it in the basket",
+   "success": 3,
+   "n": 5,
+   "steps": 270,
+   "inferences": 54,
+   "s": 90.5
+  }
+ ]
+}
